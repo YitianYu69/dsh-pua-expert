@@ -1,0 +1,51 @@
+// Expert extension tests
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { Library, rank } from '../lib/expert/library.js';
+
+test('Only skill documents and declared plugin knowledge are searchable. Changes invalidate IDs', async (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'expert-src-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  function put(name, content) {
+    const path = join(root, name);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  const skill =
+    '---\nname: tensor-loader\ndescription: >-\n  Warpgroup swizzle\n  descriptor shapes\n---\nRead this first.';
+  put('local/one/SKILL.md', skill);
+  put('local/one/private.md', 'private');
+  put('local/two/SKILL.md', '---\nname: optout\ndisable-model-invocation: true\n---\nprivate');
+  put('local/three/README.md', 'private');
+  if (process.platform !== 'win32')
+    symlinkSync(join(root, 'local/one/SKILL.md'), join(root, 'local/three/SKILL.md'));
+  put('package/package.json', '{"name":"random-package"}');
+  put('package/README.md', 'private');
+  put('demo/plugin.json', '{"name":"layout-plugin"}');
+  put('demo/README.md', 'Layout reference');
+  put('demo/skills/gemm/SKILL.md', skill.replace('tensor-loader', 'tensor-gemm'));
+  put('profile/package.json', '{"dependencies":{"registered":"1"}}');
+  put('profile/node_modules/registered/package.json', '{"name":"registered","dsh":{"bundle":{}}}');
+  put('profile/node_modules/registered/README.md', 'Profile plugin reference');
+  const lib = new Library({
+    skills: [join(root, 'local')],
+    plugins: [join(root, 'demo'), join(root, 'package')],
+    profile: join(root, 'profile'),
+  });
+  const entries = await lib.load();
+  assert.equal(entries.length, 4);
+  assert.doesNotMatch(JSON.stringify(entries), /private/);
+  const best = rank(entries, 'tensor-loader')[0].entry;
+  assert.match(best.description, /swizzle descriptor/);
+  assert.equal(best.name, 'tensor-loader');
+  assert.equal(rank(entries, 'tensor-gemm')[0].entry.source, 'plugin:layout-plugin');
+  assert.deepEqual(rank(entries, 'why is this not working'), []);
+  put('local/one/SKILL.md', skill + ' changed');
+  assert.equal(
+    (await lib.load(true)).some((x) => x.id === best.id),
+    false,
+  );
+});

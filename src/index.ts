@@ -1,3 +1,4 @@
+import { installExpert } from "./expert/index.js";
 import type { Context } from '@deepseek-ai/cordis';
 import type {} from '@deepseek-ai/dsh-agent';
 import type {} from '@deepseek-ai/dsh-system-prompt';
@@ -34,6 +35,7 @@ export function apply(ctx: Context, config?: unknown): void {
   const lifetime = new AbortController();
   ctx.effect(() => () => lifetime.abort());
   const runtime = new PuaRuntime(ctx, store, catalog, lifetime.signal);
+  installExpert(ctx, lifetime.signal);
   new PuaConfigurationService(ctx, store, preferences, runtime);
   ctx.systemPrompt.section({
     name: 'michengai:pua',

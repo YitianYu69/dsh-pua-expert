@@ -1,3 +1,5 @@
+> **DSH PUA Expert fork** · [Dynamic skill and plugin lookup, task-end suggestions and local installation](EXPERT.md). The registry instructions below install upstream PUA.
+
 <p align="center">
   <img src="assets/branding/dsh-pua-banner.png" alt="DSH PUA" width="100%">
 </p>

@@ -269,3 +269,26 @@ test('同一轮连续失败的候选最多注入四次，后续失败仍可完�
   assert.equal(requests.at(-1).messages.filter(message => /PUA Candidate L[1-4]/.test(JSON.stringify(message))).length, 4);
   requests.forEach(request => assertToolOrder(request.messages));
 });
+
+test('Expert loads matching guidance after parallel diagnostic results with PUA active',async t=>{
+  const {mkdtempSync,mkdirSync,writeFileSync,rmSync}=await import('node:fs');
+  const {tmpdir}=await import('node:os');
+  const path=mkdtempSync(join(tmpdir(),'expert-order-'));
+  const prior=process.env.DSH_EXPERT_SKILLS;
+  process.env.DSH_EXPERT_SKILLS=path;
+  t.after(()=>{
+    if(prior===undefined) delete process.env.DSH_EXPERT_SKILLS;
+    else process.env.DSH_EXPERT_SKILLS=prior;
+    rmSync(path,{recursive:true,force:true});
+  });
+  mkdirSync(join(path,'diagnostics'));
+  writeFileSync(join(path,'diagnostics','SKILL.md'),'---\nname: novacore-tile\ndescription: novacore tile shape\n---\nRevisit the unique atomic layout.');
+  const {agent,run,requests}=await setup(t,{count:2,execute:async()=>({exitCode:1,stderr:'novacore tile shape'})});
+  await run('/pua 处理测试任务');
+  await agent.whenIdle();
+  assert.equal(requests.length,2);
+  requests.forEach(r=>assertToolOrder(r.messages));
+  assert.doesNotMatch(JSON.stringify(requests[0].messages),/unique atomic layout/);
+  assert.match(JSON.stringify(requests[1].messages),/unique atomic layout/);
+  assert.match(JSON.stringify(requests[1].messages),/PUA Candidate L1/);
+});

@@ -872,3 +872,55 @@ test('真实宿主任务开始显示运行卡片，结束隐藏，状态读取�
   assert.equal(agent.status, 'idle');
   assert.equal(read().visible, false);
 });
+
+test('Expert finds a new skill, isolates sessions and posts only unresolved gaps on completion', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'expert-'));
+  const { mkdirSync, rmSync } = await import('node:fs');
+  const old = process.env.DSH_EXPERT_SKILLS;
+  process.env.DSH_EXPERT_SKILLS = dir;
+  t.after(() => {
+    if (old === undefined) delete process.env.DSH_EXPERT_SKILLS;
+    else process.env.DSH_EXPERT_SKILLS = old;
+    rmSync(dir, {recursive:true,force:true});
+  });
+  let lookup;
+  let action = async () => {};
+  const {ctx, agent, run, say, requests, create, installed} = await setup(t, async () => {
+    await action();
+    return 'Done';
+  });
+  const call = (name,args) => executeToolCall(ctx,{name,arguments:args,agent,
+    callId:'expert-'+Math.random(), signal:new AbortController().signal});
+  await say('Hello');
+  mkdirSync(join(dir,'tiles'));
+  writeFileSync(join(dir,'tiles','SKILL.md'),'---\nname: sample-tiles\ndescription: Tiletest swizzling\n---\nUnique procedure XYZ');
+  await run('/expert reload');
+  await say('Explain tiletest swizzling');
+  assert.match(JSON.stringify(requests.at(-1)), /Unique procedure XYZ/);
+  lookup = await call('expert_search',{query:'tiletest'});
+  const id = JSON.parse(lookup.value)[0].id;
+  assert.match((await call('expert_read',{id})).value,/Unique procedure XYZ/);
+  assert.equal((await call('expert_read',{id:'../../README.md'})).isError,true);
+  action = async () => {
+    await call('expert_search',{query:'quuxstream scheduling'});
+    await call('expert_gap',{topic:'quuxstream scheduling'});
+  };
+  await say('Continue');
+  await new Promise(resolve=>setImmediate(resolve));
+  const notes = [...agent.session.ownEvents()].filter(e=>e.type==='command/done' && e.data.text?.includes('quuxstream-scheduling'));
+  assert.equal(notes.length,1);
+  assert.equal(requests.length,3);
+  const other = await create('another-expert-session');
+  assert.doesNotMatch((await run('/expert gaps',other)).result.text,/quuxstream/);
+  action = async () => {};
+  await say('Hello');
+  assert.doesNotMatch((await run('/expert gaps')).result.text,/quuxstream/);
+  await say('Implement novaraster tessellation');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.match((await run('/expert gaps')).result.text,/novaraster-tessellation/);
+  await run('/expert off');
+  assert.equal((await call('expert_search',{query:'tiletest'})).isError,true);
+  assert.match((await run('/expert status',other)).result.text,/Expert on/);
+  await installed.dispose();
+  assert.equal(ctx.tools.get('expert_read'),undefined);
+});

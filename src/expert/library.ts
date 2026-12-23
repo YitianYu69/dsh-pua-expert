@@ -1,0 +1,206 @@
+// Expert extension for the dsh-pua fork. Only local skill and plugin packages.
+import { homedir } from 'node:os';
+import { delimiter, join } from 'node:path';
+import { lstat, readdir, readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+
+export interface Entry {
+  id: string;
+  name: string;
+  source: string;
+  description: string;
+  body: string;
+}
+export interface Roots {
+  skills: string[];
+  plugins: string[];
+  profile?: string;
+}
+
+export function roots(): Roots {
+  const home = homedir();
+  const dirs = (env: string | undefined, defaults: string[]) =>
+    env === undefined ? defaults : env.split(delimiter).filter(Boolean);
+  const dsh = process.env.DSH_HOME || join(home, '.dsh');
+  const profile = join(dsh, 'profiles', process.env.DSH_PROFILE || 'desktop');
+  return {
+    ...(process.env.DSH_EXPERT_PLUGINS === undefined ? { profile } : {}),
+    skills: dirs(process.env.DSH_EXPERT_SKILLS, [
+      join(dsh, 'skills'),
+      join(home, '.agents/skills'),
+      join(home, '.codex/skills'),
+      join(profile, 'skills'),
+    ]),
+    plugins: dirs(process.env.DSH_EXPERT_PLUGINS, []),
+  };
+}
+
+async function file(path: string) {
+  try {
+    const stat = await lstat(path);
+    if (stat.isFile() && stat.size <= 256 * 1024) return await readFile(path, 'utf8');
+  } catch {
+    /* Absent or unreadable records do not disable other packages. */
+  }
+  return '';
+}
+async function children(path: string) {
+  try {
+    if (!(await lstat(path)).isDirectory()) return [];
+    return (await readdir(path, { withFileTypes: true }))
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
+function field(header: string, key: string) {
+  const value = header.match(new RegExp('^' + key + ':[ \\t]*(.*(?:\\n[ \\t]+.*)*)', 'mi'))?.[1] ?? '';
+  return value
+    .replace(/^[>|][-+]?\s*/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/^["']|["']$/g, '');
+}
+
+export async function collect(input: Roots): Promise<Entry[]> {
+  const entries = new Map<string, Entry>();
+  function add(name: string, description: string, source: string, body: string) {
+    if (!body.trim() || !name) return;
+    const id = createHash('sha256')
+      .update(JSON.stringify([source, name, description, body]))
+      .digest('hex')
+      .slice(0, 20);
+    entries.set(id, { id, name: name.slice(0, 120), source, description: description.slice(0, 800), body });
+  }
+  async function skills(path: string, source: string) {
+    const names = await children(path);
+    for (let i = 0; i < names.length; i += 32) {
+      await Promise.all(
+        names.slice(i, i + 32).map(async (dir) => {
+          const md = (await file(join(path, dir, 'SKILL.md'))).replaceAll('\r\n', '\n');
+          const header = md.match(/^---\n([\s\S]*?)\n---(?:\n|$)/);
+          if (!header) return;
+          const meta = header[1]!;
+          if (/^(true|yes|1)$/i.test(field(meta, 'disable-model-invocation').split('#')[0]!.trim())) return;
+          add(
+            field(meta, 'name') || dir,
+            field(meta, 'description'),
+            source,
+            md.slice(header[0].length).trim(),
+          );
+        }),
+      );
+    }
+  }
+  for (const root of input.skills) await skills(root, 'skill');
+  const plugins = new Set(input.plugins);
+  if (input.profile) {
+    try {
+      const pkg = JSON.parse(await file(join(input.profile, 'package.json')));
+      for (const name of Object.keys(pkg.dependencies ?? {})) {
+        if (!/^(?:@[a-z0-9_-]+\/)?[a-z0-9_-][a-z0-9._-]*$/i.test(name)) continue;
+        const dir = join(input.profile, 'node_modules', name);
+        try {
+          const p = JSON.parse(await file(join(dir, 'package.json')));
+          if (p.name === name && p.dsh) plugins.add(dir);
+        } catch {
+          /* Uninstalled dependency. */
+        }
+      }
+    } catch {
+      /* No DSH profile manifest. */
+    }
+  }
+  for (const root of plugins) {
+    try {
+      const files = await children(root);
+      const manifest =
+        (await file(join(root, 'plugin.json'))) ||
+        (files.includes('.codex-plugin') ? await file(join(root, '.codex-plugin/plugin.json')) : '');
+      const pkg = JSON.parse(manifest || (await file(join(root, 'package.json'))));
+      if (!manifest && !pkg.dsh) continue;
+      if (typeof pkg.name !== 'string' || !pkg.name) continue;
+      const source = 'plugin:' + pkg.name.slice(0, 100);
+      await skills(join(root, 'skills'), source);
+      add(pkg.name, String(pkg.description ?? ''), source, await file(join(root, 'README.md')));
+    } catch {
+      /* Ignore malformed plugin manifests. */
+    }
+  }
+  return [...entries.values()].sort((a, b) => a.id.localeCompare(b.id));
+}
+
+const noise = new Set(
+  'hello time is it do to write code not working explain create make need implement optimize debug integrate diagnose configure deploy troubleshoot something want describe in of on at be by as an or me my us get out now here there also give make from some try again any all please can could would should need help find skill skills plugin use using task implement make add fix for with the this that from and what how why does when into about your you our have more give some error failed failure command exit code status build run test tests file missing search check only want'.split(
+    ' ',
+  ),
+);
+export function terms(text: string) {
+  const words = text.toLowerCase().match(/[a-z0-9]+|[\u3400-\u9fff]{2,}/gu) ?? [];
+  return [...new Set(words.filter((x) => x.length >= 2 && !noise.has(x) && !/^\d+$/.test(x)))].slice(0, 32);
+}
+function index(entries: Entry[]) {
+  return entries.map((entry) => ({
+    entry,
+    name: new Set(terms(entry.name)),
+    desc: new Set(terms(entry.description)),
+    body: new Set(
+      entry.body
+        .slice(0, 12000)
+        .toLowerCase()
+        .match(/[a-z0-9]+|[\u3400-\u9fff]{2,}/gu) ?? [],
+    ),
+  }));
+}
+const indexes = new WeakMap<Entry[], ReturnType<typeof index>>();
+export function rank(entries: Entry[], query: string) {
+  const tokens = terms(query.slice(0, 2000));
+  if (!tokens.length) return [];
+  const docs = indexes.get(entries) ?? index(entries);
+  indexes.set(entries, docs);
+  const weights = tokens.map(
+    (t) =>
+      Math.log(
+        (docs.length + 1) / (1 + docs.filter((d) => d.body.has(t) || d.name.has(t) || d.desc.has(t)).length),
+      ) + 1,
+  );
+  return docs
+    .map(({ entry, name, desc, body }) => {
+      let score = 0,
+        hits = 0,
+        strong = false;
+      for (const [i, t] of tokens.entries()) {
+        const weight = name.has(t) ? 6 : desc.has(t) ? 3 : body.has(t) ? 1 : 0;
+        if (weight) {
+          hits++;
+          score += weight * weights[i]!;
+        }
+        if (weight > 1) strong = true;
+      }
+      const exact =
+        name.size > 0 && [...name].every((t) => tokens.includes(t)) && (name.size > 1 || tokens.length === 1);
+      return {
+        entry,
+        hits,
+        score: score + (exact ? 30 : 0),
+        confident:
+          exact ||
+          (strong && hits >= Math.min(tokens.length, Math.max(2, Math.min(4, Math.ceil(tokens.length / 3))))),
+      };
+    })
+    .filter((x) => x.hits)
+    .sort((a, b) => b.score - a.score);
+}
+
+export class Library {
+  private cache?: { expires: number; value: Promise<Entry[]> };
+  constructor(private readonly paths = roots()) {}
+  load(refresh = false) {
+    if (!this.cache || refresh || this.cache.expires < Date.now())
+      this.cache = { expires: Date.now() + 15000, value: collect(this.paths) };
+    return this.cache.value;
+  }
+}
