@@ -1,29 +1,64 @@
-> **DSH PUA Expert fork** · [Dynamic skill and plugin lookup, task-end suggestions and local installation](EXPERT.md). The registry instructions below install upstream PUA.
-
 <p align="center">
   <img src="assets/branding/dsh-pua-banner.png" alt="DSH PUA" width="100%">
 </p>
 
 <div align="center">
 
-# DSH PUA
+# DSH PUA Expert
 
-**Help your agent try another approach and verify its work before calling it done.**
+**Find relevant skills as the task evolves and suggest missing ones when it ends.**
 
 [简体中文](README.zh-CN.md) · [English](README.en.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 [Changelog](CHANGELOG.md) · [Apache-2.0](LICENSE)
 
-[![npm version](https://img.shields.io/npm/v/%40michengai%2Fdsh-pua.svg?label=npm%20version)](https://www.npmjs.com/package/@michengai/dsh-pua)
-[![npm downloads](https://img.shields.io/npm/dt/%40michengai%2Fdsh-pua.svg?label=downloads)](https://www.npmjs.com/package/@michengai/dsh-pua)
-[![CI](https://github.com/MichengAI/dsh-pua/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MichengAI/dsh-pua/actions/workflows/ci.yml)
+[![CI](https://github.com/YitianYu69/dsh-pua-expert/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/YitianYu69/dsh-pua-expert/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Node.js 22.19+](https://img.shields.io/badge/Node.js-22.19%2B-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 
 </div>
 
-> DSH PUA brings [PUA](https://github.com/tanweai/pua) to DeepSeek Harness. When an agent repeatedly fails, gives up too early, or claims completion without checking, it encourages a different approach, investigation, and evidence. Community-maintained; not an official DeepSeek AI or PUA product.
+This fork of [DSH PUA](https://github.com/MichengAI/dsh-pua) keeps PUA’s personas, verification loops and integrity checks. Expert starts enabled independently of PUA.
+
+## How Expert works
+
+Expert searches local SKILL.md files and plugin documentation when a task starts or a tool fails. It can add up to four different excerpts per turn. Prompts and diagnostics guide the search. Expert does not browse the web or index your project.
+
+The agent can search with `expert_search`, read a result by ID with `expert_read` and flag incomplete coverage with `expert_gap`. Matching uses keywords, so a different phrase may help.
+
+At the end of a completed DSH turn, Expert suggests up to three skill topics if it detected gaps. It never installs them. Check the report before the next turn.
+
+| Session commands | Expert |
+| --- | --- |
+| `/expert status` | Check status and document count |
+| `/expert search WGMMA TMA` | Search for a topic |
+| `/expert reload` | Refresh the catalog |
+| `/expert gaps` | Review the last turn’s suggestions |
+| `/expert on` · `/expert off` | Enable or disable Expert for this session |
+
+Only use trusted sources. Excerpts may appear in model context and chat history. [Source settings and limits](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## Installation
+
+> This fork shares the package name `@michengai/dsh-pua` with upstream. Use a separate profile or replace the existing installation. The npm release and older versions 1.0.12 and 0.3.28 lack Expert.
+
+With Git, Node.js 22.19+, npm, pnpm and the DSH CLI available, run these commands from the directory where you want to keep the checkout. The example uses the desktop profile. [DSH CLI](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/reference/README.md)
+
+```sh
+git clone https://github.com/YitianYu69/dsh-pua-expert.git
+cd dsh-pua-expert
+dsh plugin --profile desktop add .
+```
+
+After the current task finishes, reload DSH and check both commands. If you use another profile, replace `desktop` and set `DSH_PROFILE` accordingly.
+
+```text
+/expert status
+/pua help
+```
+
+Tested DSH versions (`>=0.2.2-rc.1 <0.4.0-0`) — `0.2.2-rc.1`, `0.2.2-rc.5`, `0.3.0-rc.1`, `0.3.0-rc.2`, `0.3.0-rc.3`, `0.3.0-rc.4`.
 
 ## Features
 
@@ -68,32 +103,6 @@ For a desktop workbench, download [DSH Codex Desktop](https://github.com/Micheng
 | [PUA](https://github.com/MichengAI/dsh-pua) | Guide the Agent to try new approaches after failures, investigate causes, and verify results before completion |
 | [Code Review](https://github.com/MichengAI/dsh-code-review) | Use `/review` to request an independent Agent code review and receive the report in the current conversation |
 | [Codex Pet](https://github.com/MichengAI/dsh-codex-pet) | View conversation notifications and respond to tool approvals and questions through a desktop pet |
-
-## Installation
-
-Requires Node.js 22.19 or later. Host compatibility: DeepSeek Harness `0.2.2+` (`>=0.2.2-rc.1 <0.4.0-0`), verified with `0.2.2-rc.1`, `0.2.2-rc.5`, `0.3.0-rc.1`, `0.3.0-rc.2`, `0.3.0-rc.3`, and `0.3.0-rc.4`, and forwards-compatible with subsequent releases within this range without requiring routine plugin version bumps. Legacy hosts prior to `0.2.2-rc.1` are no longer supported. The version gate cleanly intercepts breaking changes in the `0.4.0` generation. Users on `0.2.0` to `0.2.1` hosts should install plugin `1.0.12`, and users on `0.1.x` hosts should install plugin `0.3.28`. Existing settings and session records are kept. Uses your existing DSH model configuration; no additional API key is needed.
-
-GitHub and npm both include a ready-to-run `lib`. After changing source, run `npm run build` before committing.
-
-Examples use the `web` profile. Replace it with the profile you use.
-
-### Ask an agent to install it
-
-Send this to an agent that can run commands on your computer:
-
-```text
-Install @michengai/dsh-pua into my local DSH web profile by running dsh plugin --profile web add @michengai/dsh-pua@latest --registry=https://registry.npmjs.org/. Check that the plugin loads, then explain how to open PUA settings.
-```
-
-### Install manually
-
-```powershell
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$OutputEncoding = [System.Text.Encoding]::UTF8
-dsh plugin --profile web add @michengai/dsh-pua@latest --registry=https://registry.npmjs.org/
-```
-
-After the current task finishes, reload DSH or restart its Web service. Refreshing the browser alone is not enough. Enter `/pua help` to check that the plugin is available.
 
 ## Usage
 
@@ -157,6 +166,8 @@ Everyday switches, styles, and personas are available in the UI; memorizing comm
 
 ## Session events
 
+Expert excerpts use `plugin:dsh-pua-expert`. Suggestions appear as a command result without starting another model turn.
+
 This plugin does not add a custom event type. The host rejects unknown required events on replay, and append has no ignorable flag. Notes written by the plugin are ordinary `user/message` events with `role: "user"`. Do not count a user turn from `type` alone.
 
 Tell them apart with `data.source`:
@@ -175,7 +186,7 @@ Each saved runtime observation leaves two `user/message` events in the raw log. 
 ```powershell
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
-dsh plugin --profile web remove @michengai/dsh-pua
+dsh plugin --profile desktop remove @michengai/dsh-pua
 ```
 
 Reload DSH for the change to take effect. Project files and conversation history are preserved.

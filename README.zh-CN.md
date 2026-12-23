@@ -4,24 +4,61 @@
 
 <div align="center">
 
-# DSH PUA
+# DSH PUA Expert
 
-**让 Agent 少一点敷衍，多一点尝试和验证**
+**随任务进展查找相关技能，在任务结束时提示值得补充的技能。**
 
 [简体中文](README.zh-CN.md) · [English](README.en.md) · [日本語](README.ja.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [Português](README.pt.md)
 
 [更新日志](CHANGELOG.md) · [Apache-2.0](LICENSE)
 
-[![npm version](https://img.shields.io/npm/v/%40michengai%2Fdsh-pua.svg?label=npm%20version)](https://www.npmjs.com/package/@michengai/dsh-pua)
-[![npm downloads](https://img.shields.io/npm/dt/%40michengai%2Fdsh-pua.svg?label=%E4%B8%8B%E8%BD%BD%E9%87%8F)](https://www.npmjs.com/package/@michengai/dsh-pua)
-[![CI](https://github.com/MichengAI/dsh-pua/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MichengAI/dsh-pua/actions/workflows/ci.yml)
+[![CI](https://github.com/YitianYu69/dsh-pua-expert/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/YitianYu69/dsh-pua-expert/actions/workflows/ci.yml)
 [![许可证：Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![DSH Web Plugin](https://img.shields.io/badge/DSH%20Web-Plugin-0f766e.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![Node.js 22.19+](https://img.shields.io/badge/Node.js-22.19%2B-339933.svg?logo=node.js&logoColor=white)](https://nodejs.org/)
 
 </div>
 
-> DSH PUA 将 [原版 PUA](https://github.com/tanweai/pua) 带到 DeepSeek Harness，在 Agent 反复失败、过早放弃或草率宣告完成时，引导它换方法、查原因、拿证据。社区维护，非 DeepSeek AI 或 PUA 官方产品。
+本分支基于 [DSH PUA](https://github.com/MichengAI/dsh-pua)，保留原有角色、验收循环和防作弊功能。Expert 默认开启，开关与 PUA 相互独立。
+
+## Expert 的工作方式
+
+收到任务或工具执行失败后，Expert 会检索本机的 SKILL.md 和插件文档，每轮最多补充四段不同的参考资料。用户请求和报错只用于匹配。Expert 不联网搜索，也不索引项目文件。
+
+智能体可以用 `expert_search` 搜索，用 `expert_read` 按 ID 阅读资料，用 `expert_gap` 记录知识缺口。检索依赖关键词，结果不理想时可换用具体的指令名或报错术语。
+
+每轮任务正常结束时，如果发现知识缺口，Expert 会建议最多三个值得补充的技能主题，不会自动安装。请在下一轮开始前查看建议。
+
+| 会话命令 | Expert |
+| --- | --- |
+| `/expert status` | 查看开关状态和文档数量 |
+| `/expert search WGMMA TMA` | 按主题搜索 |
+| `/expert reload` | 刷新资料目录 |
+| `/expert gaps` | 查看上一轮的技能建议 |
+| `/expert on` · `/expert off` | 在当前会话中开启或关闭 Expert |
+
+请仅使用可信来源。资料片段可能进入模型上下文和会话记录。 [来源配置与使用限制](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## 安装
+
+> 本分支与上游共用包名 `@michengai/dsh-pua`，请使用独立的配置环境或替换现有安装。上游 npm 包及旧版 1.0.12、0.3.28 均不含 Expert。
+
+准备好 Git、Node.js 22.19+、npm、pnpm 和 DSH CLI 后，在计划存放源码的目录运行以下命令。示例使用 desktop 配置环境。 [DSH CLI](https://github.com/deepseek-ai/deepseek-harness/blob/master/apps/cli/reference/README.md)
+
+```sh
+git clone https://github.com/YitianYu69/dsh-pua-expert.git
+cd dsh-pua-expert
+dsh plugin --profile desktop add .
+```
+
+当前任务结束后重新加载 DSH，再检查以下两条命令。若使用其他配置环境，请替换 `desktop` 并相应设置 `DSH_PROFILE`。
+
+```text
+/expert status
+/pua help
+```
+
+已测试的 DSH 版本 (`>=0.2.2-rc.1 <0.4.0-0`) — `0.2.2-rc.1`, `0.2.2-rc.5`, `0.3.0-rc.1`, `0.3.0-rc.2`, `0.3.0-rc.3`, `0.3.0-rc.4`.
 
 ## 功能概览
 
@@ -66,32 +103,6 @@
 | [PUA](https://github.com/MichengAI/dsh-pua) | 引导 Agent 在失败时换方法、查原因，并在完成前验证结果 |
 | [Code Review](https://github.com/MichengAI/dsh-code-review) | 用 `/review` 发起独立 Agent 代码审查，在当前会话接收报告 |
 | [Codex Pet](https://github.com/MichengAI/dsh-codex-pet) | 通过桌面宠物查看会话提醒、处理工具审批和问题回答 |
-
-## 安装
-
-需要 Node.js 22.19 或更新版本。宿主支持范围：DeepSeek Harness `0.2.2+`（`>=0.2.2-rc.1 <0.4.0-0`），已在 `0.2.2-rc.1`、`0.2.2-rc.5`、`0.3.0-rc.1`、`0.3.0-rc.2`、`0.3.0-rc.3`、`0.3.0-rc.4` 上验证，并自动支持同范围后续版本，同代宿主升级无需重复等待发版。`0.2.2-rc.1` 之前的早期宿主将被拒绝，`0.4.0` 代际破坏性更新由版本门拦截。使用 `0.2.0` 至 `0.2.1` 早期宿主的用户请安装插件 `1.0.12`，仍在使用 `0.1.x` 的用户请安装插件 `0.3.28`。已有的插件设置和会话记录会保留。使用 DSH 已有的模型配置，无需额外密钥。
-
-GitHub 与 npm 都包含可直接运行的 `lib`。改了源码后，提交前运行 `npm run build`。
-
-以下示例使用 `web` profile，请替换为实际使用的 profile。
-
-### 让 Agent 帮你安装
-
-把下面这段话发给能够操作本机终端的 Agent：
-
-```text
-请将 @michengai/dsh-pua 安装到本机 web profile，执行 dsh plugin --profile web add @michengai/dsh-pua@latest --registry=https://registry.npmjs.org/。完成后检查插件是否加载，并告诉我如何打开 PUA 配置。
-```
-
-### 手动安装
-
-```powershell
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
-$OutputEncoding = [System.Text.Encoding]::UTF8
-dsh plugin --profile web add @michengai/dsh-pua@latest --registry=https://registry.npmjs.org/
-```
-
-等待当前任务结束后，重新加载 DSH 或重启 Web 服务；仅刷新浏览器不够。输入 `/pua help` 可检查插件是否可用。
 
 ## 使用
 
@@ -155,6 +166,8 @@ dsh plugin --profile web add @michengai/dsh-pua@latest --registry=https://regist
 
 ## 会话事件
 
+Expert 引用的资料片段标记为 `plugin:dsh-pua-expert`。技能建议以命令结果显示，不会触发额外的模型调用。
+
 本插件不新增事件类型。宿主回放会拒绝未知的必需事件，append 也没有 ignorable 标记。插件写入的说明因此仍是普通 `user/message`，`role` 为 `user`。统计用户轮次时不要只看 `type`。
 
 用 `data.source` 区分：
@@ -173,7 +186,7 @@ dsh plugin --profile web add @michengai/dsh-pua@latest --registry=https://regist
 ```powershell
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $OutputEncoding = [System.Text.Encoding]::UTF8
-dsh plugin --profile web remove @michengai/dsh-pua
+dsh plugin --profile desktop remove @michengai/dsh-pua
 ```
 
 重新加载 DSH 后生效，业务文件和会话记录会保留。
