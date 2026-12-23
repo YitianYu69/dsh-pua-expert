@@ -444,7 +444,10 @@ export class PuaRuntime {
           isPluginSource(event.data.source, RUNTIME_SOURCE)
         ) {
           const text = messageText(event.data);
-          if (text.startsWith(RECORD))
+          const source = event.data.source;
+          if ("puaRuntimeV2" in source && typeof source.puaRuntimeV2 === "string")
+            state = JSON.parse(source.puaRuntimeV2) as RuntimeState;
+          else if (text.startsWith(RECORD))
             state = JSON.parse(
               text.slice(RECORD.length).split("\n")[0]!,
             ) as RuntimeState;
@@ -470,13 +473,17 @@ export class PuaRuntime {
     const note = this.pendingWrites.get(session);
     if (note === undefined || hasPendingToolCalls(session)) return;
     const state = this.read(session);
+    // Desktop renders the original append even after surface replacement.
+    // Keep both texts readable and snapshot mutable state in producer metadata.
     const record = session.append(
       "user/message",
-      pluginMessage(RECORD + JSON.stringify(state) + "\n" + note),
+      createUserMessage({
+        content: [{ type: "text", text: note }],
+        source: { ...pluginSource(RUNTIME_SOURCE), puaRuntimeV2: JSON.stringify(state) },
+      }),
       { surfaceOp: "append" },
     );
-    // 当前宿主 append 不支持 ignorable 自定义事件。用原生替换保留回放依据，
-    // 避免未知必需事件导致卸载后无法加载；两次同步 append 之间不发起模型请求。
+    // Strip recovery metadata from the model surface as well.
     session.append("user/message", pluginMessage(note), {
       surfaceOp: { op: "replace", startSeq: record.seq, endSeq: record.seq },
       sourceEventSeqs: [record.seq],
@@ -495,6 +502,14 @@ export class PuaRuntime {
       )
         continue;
       const text = messageText(event.data);
+      // Recover if the host stopped between the append and its replacement.
+      if ("puaRuntimeV2" in event.data.source) {
+        session.append("user/message", pluginMessage(text), {
+          surfaceOp: { op: "replace", startSeq: seq, endSeq: seq },
+          sourceEventSeqs: [seq],
+        });
+        continue;
+      }
       if (!text.startsWith(RECORD)) continue;
       const newline = text.indexOf("\n");
       const note =

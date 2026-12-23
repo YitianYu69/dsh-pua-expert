@@ -189,7 +189,7 @@ Tell them apart with `data.source`:
 
 A real user message has `source.kind === "user"`.
 
-Each saved runtime observation leaves two `user/message` events in the raw log. The first carries the `PUA_RUNTIME_V1` prefix and JSON so recovery can read it. The second is a surface replace of that same sequence; the model-visible text is only the short note. The second event is not another user turn. The raw JSON stays in the log and is not part of the replaced model surface.
+New runtime notes show only the short explanation. The raw log stores recovery data in `source.puaRuntimeV2`. A surface replacement removes this metadata from model messages. Older `PUA_RUNTIME_V1` records still load and may remain visible in past conversations.
 
 ## Uninstall
 

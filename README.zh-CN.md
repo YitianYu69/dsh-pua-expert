@@ -189,7 +189,7 @@ Expert 引用的资料片段标记为 `plugin:dsh-pua-expert`。技能建议以�
 
 真实用户消息的 `source.kind` 是 `user`。
 
-每次保存运行观察，原始日志里会有两条 `user/message`。第一条带 `PUA_RUNTIME_V1` 前缀和 JSON，供恢复读取。第二条是对同一序号的 surface replace，模型可见文本只剩简短说明。第二条不是新的用户轮次。原始 JSON 留在日志里，不进入替换后的模型表面。
+新记录只显示简短说明。恢复数据保存在原始日志的 `source.puaRuntimeV2` 中，随后通过 surface replace 从模型消息中移除。旧版 `PUA_RUNTIME_V1` 记录仍可恢复，历史聊天可能仍显示原文。
 
 ## 卸载
 
