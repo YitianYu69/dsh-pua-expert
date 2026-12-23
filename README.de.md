@@ -23,7 +23,7 @@ Dieser Fork von [DSH PUA](https://github.com/MichengAI/dsh-pua) behält Rollen, 
 
 ## So arbeitet Expert
 
-Beim Start einer Aufgabe und nach Werkzeugfehlern durchsucht Expert lokale SKILL.md-Dateien und die Dokumentation von Plugins. Pro Runde kann Expert bis zu vier verschiedene Auszüge ergänzen. Anfragen und Fehler liefern Suchbegriffe. Expert durchsucht weder das Web noch die Projektdateien.
+Beim Start einer Aufgabe und nach Werkzeugfehlern durchsucht Expert lokale SKILL.md-Dateien und die Dokumentation von Plugins. Standardmäßig kann Expert bis zu vier verschiedene Auszüge pro Runde ergänzen. Anfragen und Fehler liefern Suchbegriffe. Expert durchsucht weder das Web noch die Projektdateien.
 
 Der Agent sucht mit `expert_search` nach Stichwörtern, liest mit `expert_read` einen Treffer anhand seiner ID und meldet mit `expert_gap` Wissenslücken.
 
@@ -38,6 +38,16 @@ Nach einer regulär abgeschlossenen Runde schlägt Expert bei Bedarf bis zu drei
 | `/expert on` · `/expert off` | Expert für diese Sitzung ein- oder ausschalten |
 
 Verwende nur vertrauenswürdige Quellen. Auszüge können im Modellkontext und im Verlauf erscheinen. [Quellen und Grenzen](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## Expert bedienen
+
+Unter **Plugins → DSH PUA → Expert** legst du Profilwerte fest. Die Schaltfläche **Expert** am Eingabefeld öffnet alle sechs Bereiche, auch wenn PUA aus ist. PUA behält sein eigenes Menü und seine Karte. Speichere Änderungen. Sitzungswerte gelten für die Dauer der geladenen Sitzung.
+
+**Allgemein** steuert Expert, automatische Suche, Suche bei Fehlern und die ausklappbare Live-Karte. Unter **Quellen** siehst du die Dokumentenzahl pro Skill-Verzeichnis und Plugin. Wähle Quellen aus und aktualisiere den Katalog. Im Profil ausgeschlossene Quellen bleiben gesperrt.
+
+**Aktive Skills** zeigt geladene Inhalte und Gründe der aktuellen oder letzten Runde. **Verlauf** zeigt Suchbegriffe, Punktzahlen und Auswahl. **Fehlende Skills** fasst wiederholte Vorschläge zusammen. Verlauf und Vorschläge lassen sich gemeinsam löschen.
+
+**Erweitert** regelt Mindestpunktzahl, Zeichenlimit für automatische Einträge, Auszüge pro Runde und Aktualisierungsintervall. Höhere Schwellen filtern schwache Treffer.
 
 ## Installation
 

@@ -13,7 +13,7 @@ import { Service } from '@deepseek-ai/cordis';
 
 /** Web Remote 仅访问此插件提供的配置能力，不持有其他插件的运行状态。 */
 export class PuaConfigurationService extends Service {
-  constructor(ctx: Context, readonly store: StateStore, readonly preferences: PreferencesBridge, readonly runtime: PuaRuntime) { super(ctx, 'puaConfiguration'); }
+  constructor(ctx: Context, readonly store: StateStore, readonly preferences: PreferencesBridge, readonly runtime: PuaRuntime, readonly expert: ReturnType<typeof installExpert>) { super(ctx, 'puaConfiguration'); }
 }
 declare module '@deepseek-ai/cordis' { interface Context { puaConfiguration: PuaConfigurationService } }
 
@@ -35,8 +35,8 @@ export function apply(ctx: Context, config?: unknown): void {
   const lifetime = new AbortController();
   ctx.effect(() => () => lifetime.abort());
   const runtime = new PuaRuntime(ctx, store, catalog, lifetime.signal);
-  installExpert(ctx, lifetime.signal);
-  new PuaConfigurationService(ctx, store, preferences, runtime);
+  const expert = installExpert(ctx, lifetime.signal, () => preferences.expertOptions());
+  new PuaConfigurationService(ctx, store, preferences, runtime, expert);
   ctx.systemPrompt.section({
     name: 'michengai:pua',
     order: 120,

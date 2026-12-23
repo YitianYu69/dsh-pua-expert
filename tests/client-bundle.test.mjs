@@ -59,6 +59,10 @@ test('交付客户端 bundle 经宿主加载器注册配置、入口和状态卡
   assert.equal(typeof page.type, 'function');
   assert.equal(page.props.view, 'page');
   assert.equal(composer.render({}), null, '没有会话时不显示会话写入口');
+  const controls = composer.render({sessionId:'expert-host'});
+  const buttons = controls.type(controls.props).props.children;
+  assert.equal(buttons.length,2,'PUA and Expert both have a composer entry');
+  assert.ok(buttons.every(button=>button.props.sessionId==='expert-host'));
   assert.ok(slots[0].render({}));
   dispose(); assert.equal(unmounted, true);
 });
@@ -80,6 +84,9 @@ test('输入区 dock 槽位按宿主 SessionSnapshot 契约装配运行卡片，
   const cardRunning = dock.render({ session: { sessionId: 'sess-active', running: true } });
   assert.equal(cardRunning.props.sessionId, 'sess-active');
   assert.equal(cardRunning.props.running, true);
+  const cards = cardRunning.type(cardRunning.props).props.children;
+  assert.equal(cards.length,2,'PUA and Expert share the dock');
+  assert.ok(cards.every(card=>card.props.running && card.props.sessionId==='sess-active'));
   const cardIdle = dock.render({ session: { sessionId: 'sess-idle', running: false } });
   assert.equal(cardIdle.props.sessionId, 'sess-idle');
   assert.equal(cardIdle.props.running, false);

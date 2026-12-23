@@ -5,6 +5,7 @@ import { lstat, readdir, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 export interface Entry {
+  group: string;
   id: string;
   name: string;
   source: string;
@@ -67,13 +68,20 @@ function field(header: string, key: string) {
 
 export async function collect(input: Roots): Promise<Entry[]> {
   const entries = new Map<string, Entry>();
-  function add(name: string, description: string, source: string, body: string) {
+  function add(name: string, description: string, source: string, body: string, group = source) {
     if (!body.trim() || !name) return;
     const id = createHash('sha256')
       .update(JSON.stringify([source, name, description, body]))
       .digest('hex')
       .slice(0, 20);
-    entries.set(id, { id, name: name.slice(0, 120), source, description: description.slice(0, 800), body });
+    entries.set(id, {
+      id,
+      group,
+      name: name.slice(0, 120),
+      source,
+      description: description.slice(0, 800),
+      body,
+    });
   }
   async function skills(path: string, source: string) {
     const names = await children(path);
@@ -90,6 +98,7 @@ export async function collect(input: Roots): Promise<Entry[]> {
             field(meta, 'description'),
             source,
             md.slice(header[0].length).trim(),
+            source === 'skill' ? path : source,
           );
         }),
       );
@@ -198,9 +207,26 @@ export function rank(entries: Entry[], query: string) {
 export class Library {
   private cache?: { expires: number; value: Promise<Entry[]> };
   constructor(private readonly paths = roots()) {}
-  load(refresh = false) {
-    if (!this.cache || refresh || this.cache.expires < Date.now())
-      this.cache = { expires: Date.now() + 15000, value: collect(this.paths) };
+  private filtered = new WeakMap<Entry[], Map<string, Entry[]>>();
+  skillKeys() {
+    return this.paths.skills;
+  }
+  allowed(all: Entry[], excluded: string[]) {
+    if (!excluded.length) return all;
+    const key = JSON.stringify(excluded);
+    const cache = this.filtered.get(all) ?? new Map<string, Entry[]>();
+    if (cache.size > 20) cache.clear();
+    if (!cache.has(key))
+      cache.set(
+        key,
+        all.filter((e) => !excluded.includes(e.group)),
+      );
+    this.filtered.set(all, cache);
+    return cache.get(key)!;
+  }
+  load(refresh = false, seconds = 15) {
+    if (!this.cache || refresh || this.cache.expires + seconds * 1000 < Date.now())
+      this.cache = { expires: Date.now(), value: collect(this.paths) };
     return this.cache.value;
   }
 }

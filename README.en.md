@@ -23,7 +23,7 @@ This fork of [DSH PUA](https://github.com/MichengAI/dsh-pua) keeps PUA’s perso
 
 ## How Expert works
 
-Expert searches local SKILL.md files and plugin documentation when a task starts or a tool fails. It can add up to four different excerpts per turn. Prompts and diagnostics guide the search. Expert does not browse the web or index your project.
+Expert searches local SKILL.md files and plugin documentation when a task starts or a tool fails. By default it can add up to four different excerpts per turn. Prompts and diagnostics guide the search. Expert does not browse the web or index your project.
 
 The agent can search with `expert_search`, read a result by ID with `expert_read` and flag incomplete coverage with `expert_gap`. Matching uses keywords, so a different phrase may help.
 
@@ -38,6 +38,16 @@ At the end of a completed DSH turn, Expert suggests up to three skill topics if 
 | `/expert on` · `/expert off` | Enable or disable Expert for this session |
 
 Only use trusted sources. Excerpts may appear in model context and chat history. [Source settings and limits](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## Expert controls
+
+Open **Plugins → DSH PUA → Expert** for profile defaults. Click **Expert** beside the chat input for all six sections, even when PUA is off. The PUA panel and card remain separate. Save changes to apply them. Session overrides last while the session is loaded.
+
+**General** controls Expert, automatic prompt lookup, failure-triggered lookup and the expandable live card. **Sources** lists configured skill directories and plugins with document counts. Toggle sources and reload the catalog. Profile exclusions also apply in chat.
+
+**Active skills** shows what loaded in the current or latest turn and why. **History** shows search terms, match scores and selections. **Missing skills** groups repeated suggestions. You can clear the session’s history and suggestions together.
+
+**Advanced** sets the minimum score, automatic context budget in characters, excerpt limit per turn and catalog refresh interval. Higher scores require closer matches. The budget applies to automatic context only.
 
 ## Installation
 

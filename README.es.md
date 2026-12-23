@@ -23,7 +23,7 @@ Esta variante de [DSH PUA](https://github.com/MichengAI/dsh-pua) conserva los pe
 
 ## Cómo funciona Expert
 
-Al recibir una tarea o si falla una herramienta, Expert consulta los archivos SKILL.md locales y la documentación de los complementos. Puede aportar hasta cuatro fragmentos distintos por turno. Usa la petición y los errores para orientar la búsqueda. No navega por internet ni indexa el proyecto.
+Al recibir una tarea o si falla una herramienta, Expert consulta los archivos SKILL.md locales y la documentación de los complementos. Por defecto puede aportar hasta cuatro fragmentos distintos por turno. Usa la petición y los errores para orientar la búsqueda. No navega por internet ni indexa el proyecto.
 
 El agente usa `expert_search` para buscar, `expert_read` para leer por ID y `expert_gap` para señalar carencias. La búsqueda se basa en palabras clave.
 
@@ -38,6 +38,16 @@ Cuando un turno termina correctamente y hay carencias, Expert sugiere hasta tres
 | `/expert on` · `/expert off` | Activar o desactivar Expert en esta sesión |
 
 Usa solo fuentes de confianza. Los fragmentos pueden aparecer en el contexto del modelo y en el historial. [Configuración de fuentes y límites](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## Panel de Expert
+
+En **Plugins → DSH PUA → Expert** se configuran los valores del perfil. El botón **Expert** junto al chat abre las seis secciones incluso con PUA desactivado. PUA conserva su panel y su tarjeta. Guarda los cambios. Los ajustes de sesión duran mientras esté cargada.
+
+**General** controla Expert, la búsqueda automática, la búsqueda tras errores y la tarjeta desplegable en vivo. **Fuentes** muestra los directorios y complementos configurados con su número de documentos. Selecciona las fuentes y actualiza el catálogo. Las exclusiones del perfil se mantienen.
+
+**Habilidades activas** muestra qué se cargó en el turno actual o anterior y por qué. **Historial** muestra términos, puntuaciones y selecciones. **Habilidades faltantes** agrupa sugerencias repetidas. Puedes borrar el historial y las sugerencias juntos.
+
+**Avanzado** permite ajustar la puntuación mínima, el límite de caracteres del contexto automático, los extractos por turno y el intervalo de actualización. Un umbral mayor exige coincidencias más precisas.
 
 ## Instalación
 

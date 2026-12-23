@@ -1,3 +1,4 @@
+import {ExpertPanel,ExpertButton,ExpertCard,expertCSS} from './expert/ui.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Input, Menu, Modal, Switch } from '@deepseek-ai/dsh-client-ui-primitives';
 import type { RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol';
@@ -193,6 +194,20 @@ function PuaSelect({ id, value, options, disabled, onChange }: {
 }
 
 /** 官方 PluginCard 未公开导出；此壳沿用其按钮结构与主题 token，控件复用 primitives。 */
+function ProfileTabs(props:{remote:PuaRemoteApi;hostLocale:string|undefined}){
+  const [expert,setExpert]=useState(false);
+  return h(React.Fragment,null,
+    h('nav',{className:'xp-nav'},['PUA','Expert'].map((title,i)=>h('button',{key:title,type:'button','aria-pressed':expert===Boolean(i),onClick:()=>setExpert(Boolean(i))},title))),
+    expert?h(ExpertPanel,props):h(ConfigurationPanel,props));
+}
+
+function ComposerControls(props:{remote:PuaRemoteApi;sessionId:string;hostLocale:string|undefined}){
+ return h(React.Fragment,null,h(ComposerButton,props),h(ExpertButton,props));
+}
+function ActivityCards(props:{remote:PuaRemoteApi;sessionId:string;hostLocale:string|undefined;running:boolean}){
+ return h(React.Fragment,null,h(ActivityCard,props),h(ExpertCard,props));
+}
+
 function PuaSettingsCard({ remote, hostLocale }: { remote: PuaRemoteApi; hostLocale: string | undefined }): React.ReactElement {
   const [open, setOpen] = useState(false);
   // 折叠态标题也遵守手动语言覆盖；读取失败时回退宿主语言。
@@ -203,12 +218,12 @@ function PuaSettingsCard({ remote, hostLocale }: { remote: PuaRemoteApi; hostLoc
     h('button', { type: 'button', className: 'pua-card-header', 'aria-expanded': open, 'aria-label': copy.cardToggle(open), onClick: () => setOpen(!open) },
       h('span', { className: 'pua-card-text' }, h('span', { className: 'pua-card-name' }, copy.cardTitle), h('span', { className: 'pua-card-description' }, copy.settingsSummary)),
       h(IconChevronDown, { className: 'pua-card-chevron' })),
-    h('div', { className: 'pua-card-body', hidden: !open }, h(ConfigurationPanel, { remote, hostLocale })));
+    h('div', { className: 'pua-card-body', hidden: !open }, h(ProfileTabs, { remote, hostLocale })));
 }
 /** 官方插件页自己画标题；summary 只给一行说明，page 才是带保存的表单。 */
 function PuaPluginConfig({ remote, view, hostLocale }: { remote: PuaRemoteApi; view?: 'summary' | 'page' | undefined; hostLocale: string | undefined }): React.ReactNode {
   // 列表摘要跟随宿主语言；打开后的表单遵守手动覆盖。
-  return view === 'summary' ? UI[resolveUiLang('auto', hostLocale)].settingsSummary : h(ConfigurationPanel, { remote, hostLocale });
+  return view === 'summary' ? UI[resolveUiLang('auto', hostLocale)].settingsSummary : h(ProfileTabs, { remote, hostLocale });
 }
 /** 两个入口共享字段与校验；会话入口永远不调用全局写入方法。 */
 export function ConfigurationPanel({ remote, sessionId, hostLocale, onLoopStarted }: { remote: PuaRemoteApi; sessionId?: string | undefined; hostLocale?: string | undefined; onLoopStarted?: () => void }): React.ReactElement {
@@ -445,15 +460,15 @@ export async function apply(ctx: ClientContext): Promise<() => void> {
   const hostLocale = hostLocaleOf(ctx);
   if (typeof ctx.inject === 'function') ctx.inject(['commandUi'], scope => decorateSlashFaces(scope.get?.('commandUi'), ctx, remote));
   else ctx.effect(() => decorateSlashFaces(ctx.get('commandUi'), ctx, remote));
-  ctx.effect(() => { const style = document.createElement('style'); style.textContent = CSS + ACTIVITY_CSS; document.head.append(style); return () => style.remove(); });
+  ctx.effect(() => { const style = document.createElement('style'); style.textContent = CSS + ACTIVITY_CSS + expertCSS; document.head.append(style); return () => style.remove(); });
   ctx.slots.inject('settings.plugin.item', () => ctx.slots.register({ name: 'settings.plugin.item', key: CLIENT_ROW }, () => h(PuaSettingsCard, { remote, hostLocale })));
   ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({ name: 'plugins.bundle.config', key: BUNDLE_NAME }, props => h(PuaPluginConfig, { remote, view: props.view, hostLocale })));
   ctx.slots.inject('plugins.row.config', () => ctx.slots.register({ name: 'plugins.row.config', key: `${BUNDLE_NAME}#${CLIENT_ROW}` }, props => h(PuaPluginConfig, { remote, view: props.view, hostLocale })));
-  ctx.slots.inject('conversation.input.left', () => ctx.slots.register({ name: 'conversation.input.left', id: CLIENT_ROW, order: 10 }, props => props.sessionId ? h(ComposerButton, { key: props.sessionId, remote, sessionId: props.sessionId, hostLocale }) : null));
+  ctx.slots.inject('conversation.input.left', () => ctx.slots.register({ name: 'conversation.input.left', id: CLIENT_ROW, order: 10 }, props => props.sessionId ? h(ComposerControls, { key: props.sessionId, remote, sessionId: props.sessionId, hostLocale }) : null));
   ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({ name: 'conversation.input.dock', id: CLIENT_ROW, order: -40 }, props => {
     const session = props.session;
     if (!session?.sessionId) return null;
-    return h(ActivityCard, { key: session.sessionId, remote, sessionId: session.sessionId, running: Boolean(session.running), hostLocale });
+    return h(ActivityCards, { key: session.sessionId, remote, sessionId: session.sessionId, running: Boolean(session.running), hostLocale });
   }));
   return unmount;
 }

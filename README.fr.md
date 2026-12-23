@@ -23,7 +23,7 @@ Cette variante de [DSH PUA](https://github.com/MichengAI/dsh-pua) conserve les p
 
 ## Fonctionnement d’Expert
 
-Au début d’une tâche ou après l’échec d’un outil, Expert consulte les fichiers SKILL.md locaux et la documentation des extensions. Il peut ajouter jusqu’à quatre extraits distincts par tour. Les demandes et les erreurs orientent la recherche. Expert ne consulte pas le Web et n’indexe pas le projet.
+Au début d’une tâche ou après l’échec d’un outil, Expert consulte les fichiers SKILL.md locaux et la documentation des extensions. Par défaut, il peut ajouter jusqu’à quatre extraits distincts par tour. Les demandes et les erreurs orientent la recherche. Expert ne consulte pas le Web et n’indexe pas le projet.
 
 L’agent utilise `expert_search` pour chercher par mots-clés, `expert_read` pour lire un résultat par identifiant et `expert_gap` pour signaler une lacune.
 
@@ -38,6 +38,16 @@ L’agent utilise `expert_search` pour chercher par mots-clés, `expert_read` po
 | `/expert on` · `/expert off` | Activer ou désactiver Expert pour cette session |
 
 Utilisez uniquement des sources fiables. Les extraits peuvent figurer dans le contexte du modèle et dans l’historique. [Configuration des sources et limites](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## Panneau Expert
+
+Ouvrez **Extensions → DSH PUA → Expert** pour régler le profil. Le bouton **Expert** près du champ de saisie donne accès aux six sections même si PUA est désactivé. PUA garde son panneau et sa carte. Enregistrez les modifications. Les réglages de session durent tant que celle-ci reste chargée.
+
+**Général** contrôle Expert, la recherche automatique, la recherche après échec et la carte dépliable en direct. **Sources** affiche le nombre de documents par répertoire et par extension. Sélectionnez les sources et actualisez le catalogue. Les exclusions du profil restent en vigueur.
+
+**Compétences actives** indique les chargements du tour en cours ou précédent et leurs raisons. **Historique** affiche les termes, les scores et les sélections. **Compétences manquantes** regroupe les suggestions répétées. Vous pouvez effacer ensemble historique et suggestions.
+
+**Avancé** règle le score minimal, le nombre de caractères du contexte automatique, les extraits par tour et la fréquence d’actualisation. Un seuil élevé écarte les résultats moins pertinents.
 
 ## Installation
 

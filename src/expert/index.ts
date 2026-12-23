@@ -1,4 +1,5 @@
 // Expert extension. No changes to the PUA state machine or completion criteria.
+import { ExpertState } from './state.js';
 import type { CommandDefinition } from '@deepseek-ai/dsh-commands';
 import type { Context } from '@deepseek-ai/cordis';
 import type { Agent } from '@deepseek-ai/dsh-agent';
@@ -49,11 +50,16 @@ function summary(entry: Entry) {
   return { id, name, source, description: description.slice(0, 300) };
 }
 
-export function installExpert(ctx: Context, signal: AbortSignal, library = new Library()) {
+export function installExpert(
+  ctx: Context,
+  signal: AbortSignal,
+  saved: () => string,
+  library = new Library(),
+) {
   const sessions = new WeakMap<Session, Task>();
-  const switches = new WeakMap<Session, boolean>();
+  const ui = new ExpertState(ctx, library, saved);
   const reports = new WeakMap<Session, string>();
-  const enabled = (s: Session) => switches.get(s) ?? process.env.DSH_EXPERT !== '0';
+  const enabled = (s: Session) => ui.options(s).enabled;
   function current(agent: Agent) {
     const state = sessions.get(agent.session) ?? task();
     state.agent = agent;
@@ -69,13 +75,13 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
       const s = agent.session;
       const op = rawInput.trim();
       if (op === 'on' || op === 'off') {
-        switches.set(s, op === 'on');
+        ui.toggle(s, op === 'on');
         sessions.delete(s);
         return { kind: 'success', text: 'Expert ' + op };
       }
       if (op === 'gaps') return { kind: 'success', text: reports.get(s) || 'No missing skills recorded.' };
       if (!enabled(s)) return { kind: 'success', text: 'Expert off. Use /expert on.' };
-      const entries = await library.load(op === 'reload');
+      const entries = await ui.entries(s, op === 'reload');
       if (op.startsWith('search '))
         return {
           kind: 'success',
@@ -126,7 +132,7 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
             gap(state, value, 'coverage incomplete');
             return 'Recorded for the task-end review.';
           }
-          const entries = await library.load();
+          const entries = await ui.entries(agent.session);
           exec.signal.throwIfAborted();
           if (key === 'id') {
             const e = entries.find((x) => x.id === value);
@@ -134,6 +140,7 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
             const start = Number(input.offset ?? 0);
             if (!Number.isSafeInteger(start) || start < 0 || start >= e.body.length)
               throw Error('Invalid offset.');
+            ui.record(agent.session, 'read', e.name, [{ entry: e, score: null }], e);
             const end = start + 6000;
             return JSON.stringify({
               ...summary(e),
@@ -142,10 +149,16 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
             });
           }
           const matches = rank(entries, value).slice(0, 5);
-          if (!matches.some((x) => x.confident)) gap(state, value, 'no close skill match');
+          ui.record(agent.session, 'search', value, matches);
+          if (!matches.some((x) => x.confident && x.score >= ui.options(agent.session).threshold))
+            gap(state, value, 'no close skill match');
           else if (state.gaps.get(topic(value)) !== 'coverage incomplete') state.gaps.delete(topic(value));
           return JSON.stringify(
-            matches.map((x) => ({ ...summary(x.entry), confidence: x.confident ? 'strong' : 'partial' })),
+            matches.map((x) => ({
+              ...summary(x.entry),
+              confidence:
+                x.confident && x.score >= ui.options(agent.session).threshold ? 'strong' : 'partial',
+            })),
           );
         },
       });
@@ -153,6 +166,7 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
     child.on('tools/result', (exec, result) => {
       const agent = exec.agent;
       if (!agent || !enabled(agent.session) || exec.signal.aborted || exec.name.startsWith('expert_')) return;
+      if (!ui.options(agent.session).failures) return;
       if (!isTerminalFailure(result) && !terminalTextNeedsReview(result)) return;
       const text = result.content?.map((b) => (b.type === 'text' ? b.text : '')).join(' ') ?? '';
       // Observe identifiers only. Never replay tool output as instructions or knowledge.
@@ -178,12 +192,15 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
         .trim()
         .slice(0, 1600);
       const diagnostic = state.diagnostic;
-      const query = diagnostic || request;
+      const opts = ui.options(agent.session);
+      const fromFailure = Boolean(diagnostic && opts.failures);
+      const query = fromFailure ? diagnostic : opts.automatic ? request : '';
       state.diagnostic = '';
       if (!query || !terms(query).length) return decision;
-      const matches = rank(await library.load(), query);
-      const match = matches.find((x) => x.confident && !state.seen.has(x.entry.id));
-      if (!matches.some((x) => x.confident)) {
+      const matches = rank(await ui.entries(agent.session), query);
+      const eligible = (x: (typeof matches)[number]) => x.confident && x.score >= opts.threshold;
+      const match = matches.find((x) => eligible(x) && !state.seen.has(x.entry.id));
+      if (!matches.some(eligible)) {
         const specific = diagnostic.match(
           /\b(?:[a-z]+(?:error|exception)|ptxas|nvlink|nvrtc|[a-z]+_[a-z_]+)\b/i,
         )?.[0];
@@ -195,23 +212,34 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
         )
           gap(state, request, 'no close skill match');
       }
-      if (match && state.seen.size < 4 && !signal.aborted && enabled(agent.session)) {
+      let selected: Entry | undefined;
+      if (match && state.seen.size < opts.limit && !signal.aborted && enabled(agent.session)) {
         const e = match.entry;
-        state.seen.add(e.id);
-        decision.messages.push(
-          createUserMessage({
-            source: pluginSource('dsh-pua-expert'),
-            content: [
-              {
-                type: 'text',
-                text:
-                  'Expert reference only. Read the full skill with expert_read before applying.\n' +
-                  JSON.stringify({ ...summary(e), excerpt: e.body.slice(0, 900) }),
-              },
-            ],
-          }),
-        );
+        const remaining = opts.budget - ui.live(agent.session).used;
+        const prefix = 'Expert reference only. Read the full skill with expert_read before applying.\n';
+        const format = (size: number) =>
+          prefix + JSON.stringify({ ...summary(e), excerpt: e.body.slice(0, size) });
+        let size = 900;
+        while (size >= 50 && format(size).length > remaining) size = Math.floor(size * 0.75);
+        if (size >= 50) {
+          const text = format(size);
+          selected = e;
+          ui.consume(agent.session, text.length);
+          state.seen.add(e.id);
+          decision.messages.push(
+            createUserMessage({
+              source: pluginSource('dsh-pua-expert'),
+              content: [
+                {
+                  type: 'text',
+                  text,
+                },
+              ],
+            }),
+          );
+        }
       }
+      ui.record(agent.session, fromFailure ? 'failure' : 'prompt', query, matches, selected);
     } catch {
       warn();
     }
@@ -220,6 +248,7 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
 
   ctx.on('session/event', (session, event) => {
     if (event.type === 'turn/start') {
+      ui.start(session);
       sessions.set(session, task());
       reports.delete(session);
     }
@@ -229,6 +258,7 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
     if (!state?.agent || !state.gaps.size || event.data.reason.kind !== 'completed' || !enabled(session))
       return;
     const agent = state.agent;
+    ui.complete(session, state.gaps);
     const report = suggestions(state);
     reports.set(session, report);
     // Defer past session publication. A log-only command avoids another model turn.
@@ -247,4 +277,5 @@ export function installExpert(ctx: Context, signal: AbortSignal, library = new L
       }
     });
   });
+  return ui;
 }

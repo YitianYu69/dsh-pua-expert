@@ -1,4 +1,5 @@
 export interface Entry {
+    group: string;
     id: string;
     name: string;
     source: string;
@@ -23,5 +24,8 @@ export declare class Library {
     private readonly paths;
     private cache?;
     constructor(paths?: Roots);
-    load(refresh?: boolean): Promise<Entry[]>;
+    private filtered;
+    skillKeys(): string[];
+    allowed(all: Entry[], excluded: string[]): Entry[];
+    load(refresh?: boolean, seconds?: number): Promise<Entry[]>;
 }

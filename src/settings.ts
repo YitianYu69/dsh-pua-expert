@@ -11,6 +11,7 @@ export const SETTINGS_NAMESPACE = 'michengai-pua';
 
 function preferenceFields() {
   return {
+    expertOptions: Schema.string().default('').description('Expert settings'),
     alwaysOn: Schema.boolean().default(true).description('允许使用 /pua 和聊天入口。关闭后命令和入口隐藏，当前会话也不能开启。不自动注入。'),
     flavor: Schema.union((['auto', ...FLAVORS.map(item => item.id)] as const).map(value => Schema.const(value))).default('auto').description('默认风味；auto 按原版任务路由，指定风味则锁定。'),
     offline: Schema.boolean().default(false).description('离线模式：关闭自愿反馈提醒。本移植始终不包含联网刷新或上报能力。'),
@@ -44,7 +45,7 @@ export function materializePreferences(config: unknown): Preferences | undefined
   const root = unwrap(config);
   if (!root || typeof root !== 'object') return undefined;
   const plain = Object.fromEntries(Object.entries(root as Record<string, unknown>).map(([key, value]) => [key, unwrap(value)]));
-  try { return SETTINGS_SCHEMA(plain) as Preferences; }
+  try { const { expertOptions, ...values } = SETTINGS_SCHEMA(plain); return values as Preferences; }
   catch { return undefined; }
 }
 
@@ -67,6 +68,10 @@ export class PreferencesBridge {
       }
       child.effect(() => () => { this.settings = undefined; });
     });
+  }
+  expertOptions(): string {
+    const raw = unwrap(this.settings?.get?.(SETTINGS_NAMESPACE) ?? this.config);
+    return String(unwrap((raw as {expertOptions?: unknown})?.expertOptions) ?? '');
   }
   private current(): Preferences | undefined {
     const settings = this.settings;

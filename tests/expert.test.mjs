@@ -17,13 +17,13 @@ test('Only skill documents and declared plugin knowledge are searchable. Changes
   const skill =
     '---\nname: tensor-loader\ndescription: >-\n  Warpgroup swizzle\n  descriptor shapes\n---\nRead this first.';
   put('local/one/SKILL.md', skill);
-  put('local/one/private.md', 'private');
-  put('local/two/SKILL.md', '---\nname: optout\ndisable-model-invocation: true\n---\nprivate');
-  put('local/three/README.md', 'private');
+  put('local/one/private.md', 'private-excluded-content');
+  put('local/two/SKILL.md', '---\nname: optout\ndisable-model-invocation: true\n---\nprivate-excluded-content');
+  put('local/three/README.md', 'private-excluded-content');
   if (process.platform !== 'win32')
     symlinkSync(join(root, 'local/one/SKILL.md'), join(root, 'local/three/SKILL.md'));
   put('package/package.json', '{"name":"random-package"}');
-  put('package/README.md', 'private');
+  put('package/README.md', 'private-excluded-content');
   put('demo/plugin.json', '{"name":"layout-plugin"}');
   put('demo/README.md', 'Layout reference');
   put('demo/skills/gemm/SKILL.md', skill.replace('tensor-loader', 'tensor-gemm'));
@@ -37,7 +37,7 @@ test('Only skill documents and declared plugin knowledge are searchable. Changes
   });
   const entries = await lib.load();
   assert.equal(entries.length, 4);
-  assert.doesNotMatch(JSON.stringify(entries), /private/);
+  assert.doesNotMatch(JSON.stringify(entries), /private-excluded-content/);
   const best = rank(entries, 'tensor-loader')[0].entry;
   assert.match(best.description, /swizzle descriptor/);
   assert.equal(best.name, 'tensor-loader');

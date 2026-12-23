@@ -23,7 +23,7 @@ Esta versão do [DSH PUA](https://github.com/MichengAI/dsh-pua) mantém os perfi
 
 ## Como o Expert funciona
 
-No início de uma tarefa ou após uma falha de ferramenta, o Expert consulta os arquivos SKILL.md locais e a documentação dos plugins. Pode incluir até quatro trechos diferentes por turno. A solicitação e os erros orientam a busca. O Expert não pesquisa na web nem indexa o projeto.
+No início de uma tarefa ou após uma falha de ferramenta, o Expert consulta os arquivos SKILL.md locais e a documentação dos plugins. Por padrão, pode incluir até quatro trechos diferentes por turno. A solicitação e os erros orientam a busca. O Expert não pesquisa na web nem indexa o projeto.
 
 O agente usa `expert_search` para buscar por palavras-chave, `expert_read` para ler um resultado pelo ID e `expert_gap` para registrar lacunas.
 
@@ -38,6 +38,16 @@ Se houver lacunas ao final de um turno concluído normalmente, o Expert sugere a
 | `/expert on` · `/expert off` | Ativar ou desativar o Expert nesta sessão |
 
 Use apenas fontes confiáveis. Os trechos podem aparecer no contexto do modelo e no histórico. [Configuração das fontes e limites](EXPERT.md) · `DSH_EXPERT=0` · `DSH_EXPERT_SKILLS` · `DSH_EXPERT_PLUGINS`
+
+## Painel do Expert
+
+Abra **Plugins → DSH PUA → Expert** para definir os padrões do perfil. O botão **Expert** junto à caixa de mensagem abre as seis seções mesmo com o PUA desativado. O painel e o cartão do PUA continuam separados. Salve as alterações. Os ajustes da sessão valem enquanto ela estiver carregada.
+
+**Geral** controla o Expert, a busca automática, a busca após falhas e o cartão expansível ao vivo. **Fontes** mostra o número de documentos de cada diretório de habilidades e plugin configurado. Selecione as fontes e atualize o catálogo. As exclusões do perfil continuam em vigor.
+
+**Habilidades ativas** mostra o que foi carregado no turno atual ou anterior e por quê. **Histórico** mostra termos, pontuações e seleções. **Habilidades ausentes** reúne sugestões repetidas. É possível limpar o histórico e as sugestões juntos.
+
+**Avançado** ajusta a pontuação mínima, o limite de caracteres do contexto automático, os trechos por turno e o intervalo de atualização. Um limite maior exige correspondências mais precisas.
 
 ## Instalação
 

@@ -1,3 +1,4 @@
+import {actionSchema,type Action,type Options} from './expert/contract.js';
 import type { Context } from '@deepseek-ai/cordis';
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol';
 import type {} from '@deepseek-ai/dsh-typert-registry';
@@ -19,6 +20,12 @@ export default class PuaRemote extends TypertRemoteService {
     if (!agent) throw new Error('会话尚未加载或已关闭，请重新打开会话后重试。');
     return agent;
   }
+  @Remote('expert')
+  expert(scope:string,action:Action,revision:string,values:Options|null){
+    return this.ctx.puaConfiguration.expert.view(scope?this.agent(scope).session:undefined,actionSchema.parse(action),revision,values);
+  }
+  @Remote('expertLive')
+  expertLive(id:string){return this.ctx.puaConfiguration.expert.live(this.agent(id).session)}
   @Remote('getGlobal')
   getGlobal(): ConfigurationSnapshot {
     const settings = this.ctx.get('settings') as { describe(): { ns: string; revision: number }[] } | undefined;

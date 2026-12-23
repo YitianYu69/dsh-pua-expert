@@ -1,3 +1,4 @@
+import { installExpert } from "./expert/index.js";
 import type { Context } from '@deepseek-ai/cordis';
 import { StateStore } from './state.js';
 import { Config, PreferencesBridge } from './settings.js';
@@ -8,7 +9,8 @@ export declare class PuaConfigurationService extends Service {
     readonly store: StateStore;
     readonly preferences: PreferencesBridge;
     readonly runtime: PuaRuntime;
-    constructor(ctx: Context, store: StateStore, preferences: PreferencesBridge, runtime: PuaRuntime);
+    readonly expert: ReturnType<typeof installExpert>;
+    constructor(ctx: Context, store: StateStore, preferences: PreferencesBridge, runtime: PuaRuntime, expert: ReturnType<typeof installExpert>);
 }
 declare module '@deepseek-ai/cordis' {
     interface Context {

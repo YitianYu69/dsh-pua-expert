@@ -9,6 +9,7 @@ export interface Preferences extends Omit<Configuration, 'enabled'> {
 export declare const SETTINGS_NAMESPACE = "michengai-pua";
 /** 把字段声明还原成可校验的普通 schema。0.2.0 起 schemastery 提供 volatile()。 */
 export declare const SETTINGS_SCHEMA: Schema<Schemastery.ObjectS<NoInfer<{
+    expertOptions: Schema<string, string, "defined">;
     alwaysOn: Schema<boolean, boolean, "defined">;
     flavor: Schema<"alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "defined">;
     offline: Schema<boolean, boolean, "defined">;
@@ -24,6 +25,7 @@ export declare const SETTINGS_SCHEMA: Schema<Schemastery.ObjectS<NoInfer<{
     verify: Schema<string, string, "defined">;
     verificationTimeout: Schema<number, number, "defined">;
 }>>, Schemastery.ObjectT<NoInfer<{
+    expertOptions: Schema<string, string, "defined">;
     alwaysOn: Schema<boolean, boolean, "defined">;
     flavor: Schema<"alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "defined">;
     offline: Schema<boolean, boolean, "defined">;
@@ -40,6 +42,7 @@ export declare const SETTINGS_SCHEMA: Schema<Schemastery.ObjectS<NoInfer<{
     verificationTimeout: Schema<number, number, "defined">;
 }>>, "plain">;
 export declare const Config: Schema<NoInfer<Schemastery.ObjectS<NoInfer<{
+    expertOptions: Schema<string, string, "defined">;
     alwaysOn: Schema<boolean, boolean, "defined">;
     flavor: Schema<"alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "defined">;
     offline: Schema<boolean, boolean, "defined">;
@@ -55,6 +58,7 @@ export declare const Config: Schema<NoInfer<Schemastery.ObjectS<NoInfer<{
     verify: Schema<string, string, "defined">;
     verificationTimeout: Schema<number, number, "defined">;
 }>>>, NoInfer<Schemastery.ObjectT<NoInfer<{
+    expertOptions: Schema<string, string, "defined">;
     alwaysOn: Schema<boolean, boolean, "defined">;
     flavor: Schema<"alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "alibaba" | "bytedance" | "huawei" | "tencent" | "baidu" | "pinduoduo" | "meituan" | "jd" | "xiaomi" | "netflix" | "tesla" | "apple" | "amazon" | "microsoft" | "ding" | "auto", "defined">;
     offline: Schema<boolean, boolean, "defined">;
@@ -78,6 +82,7 @@ export declare class PreferencesBridge {
     /** 只在 inject 回调的作用域里可见；插件本身没有声明 settings，直接读 ctx.settings 会抛「without inject」。 */
     private settings;
     constructor(ctx: Context, config: unknown);
+    expertOptions(): string;
     private current;
     defaults(): Partial<PuaState>;
     configuration(): Configuration;

@@ -130,3 +130,31 @@ test('全局保存通过可选服务访问，不触发未注入 settings 的属�
   await PuaRemote.prototype.setGlobal.call(guarded, { ...initial.values, flavor: 'tencent' }, initial.revision);
   assert.equal(remote.getGlobal().values.flavor, 'tencent');
 });
+
+test('Expert profile defaults, isolated overrides, locked sources and conflict handling',async t=>{
+  const {remote,agent,ctx,fail}=await setup(t);
+  const original=remote.getGlobal();
+  const view=(id='')=>remote.expert(id,'view','',null);
+  const initial=await view();
+  const options={...initial.options,automatic:false,threshold:15,budget:1200,refresh:2,limit:2,excluded:[initial.sources[0].key]};
+  const global=await remote.expert('','save',initial.revision,options);
+  assert.deepEqual(global.options,options);
+  assert.deepEqual(remote.getGlobal().values,original.values);
+  await assert.rejects(remote.expert('','save',initial.revision,options),/changed/);
+  const inherited=await view(agent.id);
+  assert.equal(inherited.sources[0].locked,true);
+  const local=await remote.expert(agent.id,'save',inherited.revision,{...options,automatic:true,excluded:[]});
+  assert.deepEqual(local.options.excluded,options.excluded);
+  assert.equal(local.options.automatic,true);
+  assert.equal((await view()).options.automatic,false);
+  await assert.rejects(remote.expert(agent.id,'save',local.revision,{...options,refresh:0}));
+  const reset=await remote.expert(agent.id,'reset',local.revision,null);
+  assert.deepEqual(reset.options,options);
+  const pua=remote.getGlobal();
+  await remote.setGlobal({...pua.values,flavor:'apple'},pua.revision);
+  assert.deepEqual((await view()).options,options);
+  fail(true);
+  await assert.rejects(remote.expert('','reset',(await view()).revision,null));
+  assert.deepEqual((await view()).options,options);
+  assert.equal(ctx.puaConfiguration.expert.options(agent.session).budget,1200);
+});

@@ -1,3 +1,4 @@
+import {expertSchema,optionsSchema,actionSchema,liveSchema,type Options,type Action,type Snapshot,type Live} from './expert/contract.js';
 import { z } from 'zod';
 import type { InvocationDescriptor, RemoteResult, TypertRemoteContribution } from '@deepseek-ai/dsh-typert-protocol';
 import { configSchema, patchSchema, type Configuration, type ConfigurationPatch } from './configuration.js';
@@ -11,6 +12,8 @@ export const activitySchema = z.object({
 });
 export type ActivitySnapshot = z.infer<typeof activitySchema>;
 export interface PuaRemoteApi {
+  expert(scope:string,action:Action,revision:string,values:Options|null):Promise<RemoteResult<Snapshot>>;
+  expertLive(sessionId:string):Promise<RemoteResult<Live>>;
   getActivity(sessionId: string): Promise<RemoteResult<ActivitySnapshot>>;
   getGlobal(): Promise<RemoteResult<ConfigurationSnapshot>>;
   setGlobal(values: Configuration, revision: number): Promise<RemoteResult<ConfigurationSnapshot>>;
@@ -27,6 +30,8 @@ const parameter = (name: string, schema: z.ZodType): InvocationDescriptor['param
 const session = parameter('sessionId', z.string().min(1).max(256));
 const revision = parameter('revision', z.number().int().min(0));
 const methods: [string, InvocationDescriptor['parameters'], z.ZodType][] = [
+  ['expert',[parameter('scope',z.string().max(256)),parameter('action',actionSchema),parameter('revision',z.string().max(60)),parameter('values',optionsSchema.nullable())],expertSchema],
+  ['expertLive',[session],liveSchema],
   ['getActivity', [session], activitySchema],
   ['getGlobal', [], snapshotSchema],
   ['setGlobal', [parameter('values', configSchema), revision], snapshotSchema],
