@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync, mkdirSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { Library, rank } from '../lib/expert/library.js';
+import { Library, rank, diagnosticQuery } from '../lib/expert/library.js';
 
 test('Only skill documents and declared plugin knowledge are searchable. Changes invalidate IDs', async (t) => {
   const root = mkdtempSync(join(tmpdir(), 'expert-src-'));
@@ -48,4 +48,20 @@ test('Only skill documents and declared plugin knowledge are searchable. Changes
     (await lib.load(true)).some((x) => x.id === best.id),
     false,
   );
+});
+
+test('A traceback cannot load a deployment skill from incidental manifest and directory matches', () => {
+  const trace = `[stderr]
+Traceback (most recent call last):
+  File "<stdin>", line 65, in <module>
+KeyError: '2104'
+wc: manifest.md: open: No such file or directory
+head: manifest.md: No such file or directory
+[exit code: 1]`;
+  const unrelated = {name:'trtllm-test-script-builder', description:'Write a manifest in the output directory', body:'line module call head open last KeyError'};
+  const relevant = {name:'python-diagnostics', description:'Diagnose KeyError', body:''};
+  const query = diagnosticQuery(trace);
+  assert.equal(query, 'keyerror');
+  assert.deepEqual(rank([unrelated, relevant], query, true).filter(x=>x.confident).map(x=>x.entry), [relevant]);
+  assert.equal(rank([unrelated], diagnosticQuery('manifest.md: No such file or directory'), true).some(x=>x.confident), false);
 });

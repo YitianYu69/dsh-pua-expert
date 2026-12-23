@@ -36,6 +36,9 @@ test('两种历史运行记录都能恢复失败计数', () => {
   assert.equal(runtime.read(record({ kind: 'plugin', plugin: RUNTIME_PLUGIN })).failureCount, 3);
   assert.equal(runtime.read(record({ kind: `plugin:${RUNTIME_PLUGIN}` })).failureCount, 3);
   assert.equal(runtime.read(record({ kind: 'user' })).failureCount, 0);
+  const legacy = record({ kind: `plugin:${RUNTIME_PLUGIN}`, puaRuntimeV2: JSON.stringify({failureCount: 2, failures: ['legacy']}) }).ownEvents();
+  legacy[0].data.content[0].text = 'Short note';
+  assert.equal(runtime.read({ ownEvents: () => legacy }).failureCount, 2);
 });
 
 test('没有 register 的设置服务读取 volatile 配置', async () => {

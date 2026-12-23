@@ -445,7 +445,9 @@ export class PuaRuntime {
         ) {
           const text = messageText(event.data);
           const source = event.data.source;
-          if ("puaRuntimeV2" in source && typeof source.puaRuntimeV2 === "string")
+          if ("puaRuntimeV3" in event.data && typeof event.data.puaRuntimeV3 === "string")
+            state = JSON.parse(event.data.puaRuntimeV3) as RuntimeState;
+          else if ("puaRuntimeV2" in source && typeof source.puaRuntimeV2 === "string")
             state = JSON.parse(source.puaRuntimeV2) as RuntimeState;
           else if (text.startsWith(RECORD))
             state = JSON.parse(
@@ -474,12 +476,14 @@ export class PuaRuntime {
     if (note === undefined || hasPendingToolCalls(session)) return;
     const state = this.read(session);
     // Desktop renders the original append even after surface replacement.
-    // Keep both texts readable and snapshot mutable state in producer metadata.
+    // DSH projects both content and source into the expanded context row.
+    // Keep the snapshot on the log message outside both projected fields.
     const record = session.append(
       "user/message",
       createUserMessage({
         content: [{ type: "text", text: note }],
-        source: { ...pluginSource(RUNTIME_SOURCE), puaRuntimeV2: JSON.stringify(state) },
+        source: pluginSource(RUNTIME_SOURCE),
+        puaRuntimeV3: JSON.stringify(state),
       }),
       { surfaceOp: "append" },
     );
@@ -503,7 +507,7 @@ export class PuaRuntime {
         continue;
       const text = messageText(event.data);
       // Recover if the host stopped between the append and its replacement.
-      if ("puaRuntimeV2" in event.data.source) {
+      if ("puaRuntimeV3" in event.data || "puaRuntimeV2" in event.data.source) {
         session.append("user/message", pluginMessage(text), {
           surfaceOp: { op: "replace", startSeq: seq, endSeq: seq },
           sourceEventSeqs: [seq],

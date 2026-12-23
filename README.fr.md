@@ -183,7 +183,7 @@ La différenciation s'opère via `data.source` :
 
 Les messages envoyés par de véritables utilisateurs ont `source.kind === "user"`.
 
-Les nouvelles notes affichent une brève explication. Les données de restauration restent dans le journal sous `source.puaRuntimeV2` et sont retirées des messages du modèle. Les anciennes entrées `PUA_RUNTIME_V1` restent lisibles et peuvent apparaître dans l’historique.
+Les nouvelles notes affichent une brève explication. Les données de restauration restent dans le journal sous `data.puaRuntimeV3` et sont retirées des messages du modèle. Les anciennes entrées `PUA_RUNTIME_V1` / `source.puaRuntimeV2` restent lisibles et peuvent apparaître dans l’historique.
 
 ## Désinstallation
 

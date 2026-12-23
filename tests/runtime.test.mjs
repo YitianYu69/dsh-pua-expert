@@ -292,16 +292,16 @@ test("候选失败只在开启后注入，调用去重、成功清零、关停�
   assert.match((await run("/pua status")).result.text, /终端失败观察：0/);
   await say("检查恢复");
   const observations = agent.session.snapshotEvents().filter(event =>
-    event.type === "user/message" && event.data.source.puaRuntimeV2);
-  const snapshots = observations.map(event => JSON.parse(event.data.source.puaRuntimeV2));
+    event.type === "user/message" && event.data.puaRuntimeV3);
+  const snapshots = observations.map(event => JSON.parse(event.data.puaRuntimeV3));
   assert.equal(snapshots[0].failureCount, 1);
   assert.equal(snapshots.at(-1).failureCount, 0);
   assert.equal(snapshots.at(-1).failures.length, 1);
   for (const event of observations) {
-    assert.doesNotMatch(JSON.stringify(event.data.content), /PUA_RUNTIME|failureCount|[a-f0-9]{64}/);
+    assert.doesNotMatch(JSON.stringify([event.data.content, event.data.source]), /puaRuntime|PUA_RUNTIME|failureCount|[a-f0-9]{64}/);
   }
   for (const request of requests)
-    assert.doesNotMatch(JSON.stringify(request.messages), /puaRuntimeV2|PUA_RUNTIME_V1/);
+    assert.doesNotMatch(JSON.stringify(request.messages), /puaRuntime|PUA_RUNTIME_V1/);
   await execute("failure-2");
   await execute("failure-2b");
   await say("继续");
@@ -373,12 +373,12 @@ test("真正停止边界继续 Loop；Oracle 拒绝后再验收通过，记录�
       ),
   );
   const saved = agent.session.snapshotEvents().filter(event =>
-    event.type === "user/message" && event.data.source.puaRuntimeV2);
+    event.type === "user/message" && event.data.puaRuntimeV3);
   assert.ok(saved.length > 0);
   for (const event of saved) {
-    assert.doesNotMatch(JSON.stringify(event.data.content), /PUA_RUNTIME_V1|failureCount|failures/);
+    assert.doesNotMatch(JSON.stringify([event.data.content, event.data.source]), /puaRuntime|PUA_RUNTIME_V1|failureCount|failures/);
   }
-  assert.equal(JSON.parse(saved[0].data.source.puaRuntimeV2).loop.status, "active");
+  assert.equal(JSON.parse(saved[0].data.puaRuntimeV3).loop.status, "active");
   // 脱离插件重建宿主上下文，替换关系仍然有效，完整状态仍可回放。
   const restored = createSession(
     "oracle-restored",
@@ -386,7 +386,7 @@ test("真正停止边界继续 Loop；Oracle 拒绝后再验收通过，记录�
   );
   assert.doesNotMatch(
     JSON.stringify(restored.deriveMessages()),
-    /PUA_RUNTIME_V1|puaRuntimeV2/,
+    /PUA_RUNTIME_V1|puaRuntime/,
   );
   const runtime = ctx.puaConfiguration.runtime;
   assert.deepEqual(runtime.read(restored), runtime.read(agent.session));

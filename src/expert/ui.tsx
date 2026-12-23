@@ -7,27 +7,27 @@ import { IconChevronDown, IconChevronUp } from '../icons.js';
 
 type Props = { remote: PuaRemoteApi; sessionId?: string | undefined; hostLocale?: string | undefined };
 const labels = {
-  en: 'General|Sources|Active skills|History|Missing skills|Advanced|Enable Expert|Automatic retrieval|Search after failures|Live activity card|Save|Reset|Reload|Clear history and gaps|Score threshold|Context budget (characters)|Automatic excerpts per turn|Catalog refresh (seconds)|Session|Profile|No activity yet|No suggestions|No matches|Search|Prompt|Failure|Read|Close|Saved|Loading…|Retry|No sources|Last turn|Selected|Use profile defaults|Auto context',
-  zh: '常规|知识来源|已加载技能|检索历史|缺失技能|高级|启用 Expert|自动检索|失败后检索|实时活动卡片|保存|重置|刷新|清空历史和建议|最低匹配分数|上下文预算（字符）|每轮自动引用上限|目录刷新间隔（秒）|当前会话|全局配置|暂无活动|暂无建议|无匹配结果|搜索|用户请求|工具失败|读取|关闭|已保存|加载中…|重试|暂无来源|最近一轮|已选|恢复全局配置|自动上下文',
-  ja: '一般|参照元|使用中のスキル|履歴|不足スキル|詳細|Expert を有効化|自動検索|失敗時に検索|ライブカード|保存|リセット|更新|履歴と提案を消去|最低スコア|文字数の上限|ターンごとの抜粋数|更新間隔（秒）|セッション|プロファイル|履歴なし|提案なし|一致なし|検索|依頼|失敗|読込|閉じる|保存済み|読込中…|再試行|参照元なし|直近のターン|選択済み|設定を継承|自動挿入',
-  de: 'Allgemein|Quellen|Aktive Skills|Verlauf|Fehlende Skills|Erweitert|Expert aktivieren|Automatisch suchen|Bei Fehlern suchen|Live-Karte|Speichern|Zurücksetzen|Aktualisieren|Verlauf und Vorschläge löschen|Mindestpunktzahl|Kontextlimit (Zeichen)|Auszüge pro Runde|Aktualisierung (Sekunden)|Sitzung|Profil|Noch keine Aktivität|Keine Vorschläge|Keine Treffer|Suche|Anfrage|Fehler|Lesen|Schließen|Gespeichert|Laden…|Erneut versuchen|Keine Quellen|Letzte Runde|Ausgewählt|Profil übernehmen|Automatischer Kontext',
-  es: 'General|Fuentes|Habilidades activas|Historial|Habilidades faltantes|Avanzado|Activar Expert|Búsqueda automática|Buscar tras errores|Tarjeta en vivo|Guardar|Restablecer|Actualizar|Borrar historial y sugerencias|Puntuación mínima|Contexto (caracteres)|Extractos por turno|Actualización (segundos)|Sesión|Perfil|Sin actividad|Sin sugerencias|Sin resultados|Búsqueda|Solicitud|Error|Lectura|Cerrar|Guardado|Cargando…|Reintentar|Sin fuentes|Último turno|Elegido|Heredar del perfil|Contexto automático',
-  fr: 'Général|Sources|Compétences actives|Historique|Compétences manquantes|Avancé|Activer Expert|Recherche automatique|Recherche après échec|Carte en direct|Enregistrer|Réinitialiser|Actualiser|Effacer historique et suggestions|Score minimal|Contexte (caractères)|Extraits par tour|Actualisation (secondes)|Session|Profil|Aucune activité|Aucune suggestion|Aucun résultat|Recherche|Demande|Échec|Lecture|Fermer|Enregistré|Chargement…|Réessayer|Aucune source|Dernier tour|Sélection|Hériter du profil|Contexte automatique',
-  pt: 'Geral|Fontes|Habilidades ativas|Histórico|Habilidades ausentes|Avançado|Ativar Expert|Busca automática|Buscar após falhas|Cartão ao vivo|Salvar|Redefinir|Atualizar|Limpar histórico e sugestões|Pontuação mínima|Contexto (caracteres)|Trechos por turno|Atualização (segundos)|Sessão|Perfil|Sem atividade|Sem sugestões|Sem resultados|Busca|Pedido|Falha|Leitura|Fechar|Salvo|Carregando…|Tentar novamente|Sem fontes|Último turno|Selecionado|Usar perfil|Contexto automático',
-  ru: 'Общие|Источники|Активные навыки|История|Недостающие навыки|Параметры|Включить Expert|Автопоиск|Поиск при ошибках|Карточка активности|Сохранить|Сбросить|Обновить|Очистить историю и рекомендации|Порог совпадения|Контекст (символы)|Фрагментов за ход|Обновление (секунды)|Сеанс|Профиль|Пока нет активности|Нет рекомендаций|Нет совпадений|Поиск|Запрос|Ошибка|Чтение|Закрыть|Сохранено|Загрузка…|Повторить|Нет источников|Последний ход|Выбрано|Из профиля|Автоконтекст',
+  en: 'General|Sources|Active skills|History|Missing skills|Advanced|Enable Expert|Automatic retrieval|Search after failures|Live activity card|Save|Reset|Reload|Clear history and gaps|Score threshold|Context budget (characters)|Automatic excerpts per turn|Catalog refresh (seconds)|Session|Profile|No activity yet|No suggestions|No matches|Search|Prompt|Retrieved after tool error|Read|Close|Saved|Loading…|Retry|No sources|Last turn|Selected|Use profile defaults|Auto context',
+  zh: '常规|知识来源|已加载技能|检索历史|缺失技能|高级|启用 Expert|自动检索|失败后检索|实时活动卡片|保存|重置|刷新|清空历史和建议|最低匹配分数|上下文预算（字符）|每轮自动引用上限|目录刷新间隔（秒）|当前会话|全局配置|暂无活动|暂无建议|无匹配结果|搜索|用户请求|工具报错后检索|读取|关闭|已保存|加载中…|重试|暂无来源|最近一轮|已选|恢复全局配置|自动上下文',
+  ja: '一般|参照元|使用中のスキル|履歴|不足スキル|詳細|Expert を有効化|自動検索|失敗時に検索|ライブカード|保存|リセット|更新|履歴と提案を消去|最低スコア|文字数の上限|ターンごとの抜粋数|更新間隔（秒）|セッション|プロファイル|履歴なし|提案なし|一致なし|検索|依頼|ツールエラー後に検索|読込|閉じる|保存済み|読込中…|再試行|参照元なし|直近のターン|選択済み|設定を継承|自動挿入',
+  de: 'Allgemein|Quellen|Aktive Skills|Verlauf|Fehlende Skills|Erweitert|Expert aktivieren|Automatisch suchen|Bei Fehlern suchen|Live-Karte|Speichern|Zurücksetzen|Aktualisieren|Verlauf und Vorschläge löschen|Mindestpunktzahl|Kontextlimit (Zeichen)|Auszüge pro Runde|Aktualisierung (Sekunden)|Sitzung|Profil|Noch keine Aktivität|Keine Vorschläge|Keine Treffer|Suche|Anfrage|Suche nach Werkzeugfehler|Lesen|Schließen|Gespeichert|Laden…|Erneut versuchen|Keine Quellen|Letzte Runde|Ausgewählt|Profil übernehmen|Automatischer Kontext',
+  es: 'General|Fuentes|Habilidades activas|Historial|Habilidades faltantes|Avanzado|Activar Expert|Búsqueda automática|Buscar tras errores|Tarjeta en vivo|Guardar|Restablecer|Actualizar|Borrar historial y sugerencias|Puntuación mínima|Contexto (caracteres)|Extractos por turno|Actualización (segundos)|Sesión|Perfil|Sin actividad|Sin sugerencias|Sin resultados|Búsqueda|Solicitud|Búsqueda tras error de herramienta|Lectura|Cerrar|Guardado|Cargando…|Reintentar|Sin fuentes|Último turno|Elegido|Heredar del perfil|Contexto automático',
+  fr: 'Général|Sources|Compétences actives|Historique|Compétences manquantes|Avancé|Activer Expert|Recherche automatique|Recherche après échec|Carte en direct|Enregistrer|Réinitialiser|Actualiser|Effacer historique et suggestions|Score minimal|Contexte (caractères)|Extraits par tour|Actualisation (secondes)|Session|Profil|Aucune activité|Aucune suggestion|Aucun résultat|Recherche|Demande|Recherche après erreur de l’outil|Lecture|Fermer|Enregistré|Chargement…|Réessayer|Aucune source|Dernier tour|Sélection|Hériter du profil|Contexte automatique',
+  pt: 'Geral|Fontes|Habilidades ativas|Histórico|Habilidades ausentes|Avançado|Ativar Expert|Busca automática|Buscar após falhas|Cartão ao vivo|Salvar|Redefinir|Atualizar|Limpar histórico e sugestões|Pontuação mínima|Contexto (caracteres)|Trechos por turno|Atualização (segundos)|Sessão|Perfil|Sem atividade|Sem sugestões|Sem resultados|Busca|Pedido|Busca após erro da ferramenta|Leitura|Fechar|Salvo|Carregando…|Tentar novamente|Sem fontes|Último turno|Selecionado|Usar perfil|Contexto automático',
+  ru: 'Общие|Источники|Активные навыки|История|Недостающие навыки|Параметры|Включить Expert|Автопоиск|Поиск при ошибках|Карточка активности|Сохранить|Сбросить|Обновить|Очистить историю и рекомендации|Порог совпадения|Контекст (символы)|Фрагментов за ход|Обновление (секунды)|Сеанс|Профиль|Пока нет активности|Нет рекомендаций|Нет совпадений|Поиск|Запрос|Поиск после ошибки инструмента|Чтение|Закрыть|Сохранено|Загрузка…|Повторить|Нет источников|Последний ход|Выбрано|Из профиля|Автоконтекст',
 };
 function copy(locale?: string) {
   return labels[resolveUiLang('auto', locale)].split('|');
 }
 const details = {
-  en: 'Higher thresholds require closer matches. The budget covers automatic excerpts only.|Session override|Suggested topics only. Nothing is installed automatically.|Profile settings apply unless overridden in a session.|After failure',
-  zh: '提高阈值可减少弱匹配。字符预算仅适用于自动引用。|会话自定义|仅提供技能建议，不会自动安装。|未单独设置的会话沿用全局配置。|失败后',
-  de: 'Höhere Schwellen filtern schwache Treffer. Das Limit gilt nur für automatische Auszüge.|Angepasst|Nur Vorschläge. Keine automatische Installation.|Sitzungen können Profilwerte überschreiben.|Nach Fehler',
-  es: 'Un umbral mayor exige más coincidencias. El límite solo afecta a los extractos automáticos.|Personalizado|Solo sugerencias. Sin instalación automática.|La sesión puede cambiar los valores del perfil.|Tras un error',
-  fr: 'Un seuil plus élevé filtre les résultats faibles. La limite vise les extraits automatiques.|Personnalisée|Suggestions uniquement. Aucune installation automatique.|Chaque session peut remplacer les valeurs du profil.|Après un échec',
-  pt: 'Um limite maior filtra resultados fracos. O orçamento vale só para trechos automáticos.|Personalizada|Apenas sugestões. Não há instalação automática.|A sessão pode substituir os valores do perfil.|Após falha',
-  ja: 'しきい値を上げると絞り込めます。文字数は自動挿入のみに適用されます。|カスタム設定|提案のみで、自動インストールは行いません。|セッションごとに上書きできます。|失敗時',
-  ru: 'Чем выше порог, тем точнее совпадение. Лимит только для автоматических вставок.|Изменено|Только рекомендации, без установки.|В сеансе можно изменить настройки профиля.|После ошибки',
+  en: 'Higher thresholds require closer matches. The budget covers automatic excerpts only.|Session override|Suggested topics only. Nothing is installed automatically.|Profile settings apply unless overridden in a session.|Match score',
+  zh: '提高阈值可减少弱匹配。字符预算仅适用于自动引用。|会话自定义|仅提供技能建议，不会自动安装。|未单独设置的会话沿用全局配置。|匹配分数',
+  de: 'Höhere Schwellen filtern schwache Treffer. Das Limit gilt nur für automatische Auszüge.|Angepasst|Nur Vorschläge. Keine automatische Installation.|Sitzungen können Profilwerte überschreiben.|Trefferwert',
+  es: 'Un umbral mayor exige más coincidencias. El límite solo afecta a los extractos automáticos.|Personalizado|Solo sugerencias. Sin instalación automática.|La sesión puede cambiar los valores del perfil.|Puntuación',
+  fr: 'Un seuil plus élevé filtre les résultats faibles. La limite vise les extraits automatiques.|Personnalisée|Suggestions uniquement. Aucune installation automatique.|Chaque session peut remplacer les valeurs du profil.|Score',
+  pt: 'Um limite maior filtra resultados fracos. O orçamento vale só para trechos automáticos.|Personalizada|Apenas sugestões. Não há instalação automática.|A sessão pode substituir os valores do perfil.|Pontuação',
+  ja: 'しきい値を上げると絞り込めます。文字数は自動挿入のみに適用されます。|カスタム設定|提案のみで、自動インストールは行いません。|セッションごとに上書きできます。|一致スコア',
+  ru: 'Чем выше порог, тем точнее совпадение. Лимит только для автоматических вставок.|Изменено|Только рекомендации, без установки.|В сеансе можно изменить настройки профиля.|Оценка',
 };
 const reasons = { prompt: 24, failure: 25, read: 26, search: 23 };
 const ranges = [
@@ -230,7 +230,7 @@ export function ExpertPanel({ remote, sessionId = '', hostLocale }: Props) {
                     </span>
                     <span>
                       {hit.selected && <strong>✓ {l[33]} </strong>}
-                      {hit.score ?? ''}
+                      {hit.score != null && `${hints[4]} ${hit.score}`}
                     </span>
                   </div>
                 ))}
@@ -345,6 +345,7 @@ export function ExpertCard({
     };
   }, [remote, sessionId, running]);
   if (!running || !live?.visible) return null;
+  const scoreLabel = details[resolveUiLang('auto', hostLocale)].split('|')[4];
   const item = live.active[0];
   if (!item) return null;
   return (
@@ -354,9 +355,7 @@ export function ExpertCard({
           <strong>Expert · {live.active.length}</strong>
           <span className="pua-activity-summary" role="status">
             {item.hits[0]?.name} ·{' '}
-            {item.reason === 'failure'
-              ? details[resolveUiLang('auto', hostLocale)].split('|')[4]
-              : l[reasons[item.reason]]}
+            {l[reasons[item.reason]]}
           </span>
           {open ? <IconChevronUp /> : <IconChevronDown />}
         </button>
@@ -366,11 +365,13 @@ export function ExpertCard({
               <div key={i} className="xp-hit">
                 <b>{x.hits[0]?.name}</b>
                 <small>
-                  {l[reasons[x.reason]]} · {x.hits[0]?.score ?? '–'}
+                  {l[reasons[x.reason]]}
+                  {x.hits[0]?.score != null && ` · ${scoreLabel} ${x.hits[0].score}`}
                 </small>
               </div>
             ))}
-            <progress value={live.used} max={live.budget} />
+            <small>{l[35]} · {live.used} / {live.budget}</small>
+            <progress aria-label={l[15]} value={live.used} max={live.budget} />
           </div>
         )}
       </section>

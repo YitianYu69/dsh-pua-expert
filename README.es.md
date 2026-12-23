@@ -183,7 +183,7 @@ Se diferencian mediante `data.source`:
 
 Los mensajes de usuarios humanos reales tienen `source.kind === "user"`.
 
-Las notas nuevas muestran solo una explicación breve. Los datos de recuperación se guardan en `source.puaRuntimeV2` en el registro y se eliminan de los mensajes del modelo. Las entradas antiguas de `PUA_RUNTIME_V1` siguen siendo compatibles y pueden aparecer en el historial.
+Las notas nuevas muestran solo una explicación breve. Los datos de recuperación se guardan en `data.puaRuntimeV3` en el registro y se eliminan de los mensajes del modelo. Las entradas antiguas de `PUA_RUNTIME_V1` / `source.puaRuntimeV2` siguen siendo compatibles y pueden aparecer en el historial.
 
 ## Desinstalación
 

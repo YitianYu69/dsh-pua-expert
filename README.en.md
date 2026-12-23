@@ -189,7 +189,7 @@ Tell them apart with `data.source`:
 
 A real user message has `source.kind === "user"`.
 
-New runtime notes show only the short explanation. The raw log stores recovery data in `source.puaRuntimeV2`. A surface replacement removes this metadata from model messages. Older `PUA_RUNTIME_V1` records still load and may remain visible in past conversations.
+New runtime notes show only the short explanation. The raw log stores recovery data in `data.puaRuntimeV3`. A surface replacement removes this metadata from model messages. Older `PUA_RUNTIME_V1` / `source.puaRuntimeV2` records still load and may remain visible in past conversations.
 
 ## Uninstall
 

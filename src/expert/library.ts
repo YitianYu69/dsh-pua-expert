@@ -151,6 +151,19 @@ export function terms(text: string) {
   const words = text.toLowerCase().match(/[a-z0-9]+|[\u3400-\u9fff]{2,}/gu) ?? [];
   return [...new Set(words.filter((x) => x.length >= 2 && !noise.has(x) && !/^\d+$/.test(x)))].slice(0, 32);
 }
+// A traceback and follow-up shell errors often share vocabulary with unrelated
+// skills. Prefer the exception over collateral errors such as missing output files.
+const boilerplate = new Set(
+  'stderr stdout traceback most recent call last stdin line module wc md open no such directory head path script python py bash sh returned process result message string text type'.split(' '),
+);
+export function diagnosticQuery(text: string) {
+  const tail = text.slice(-2000);
+  const exceptions = [...tail.matchAll(/^\s*(?:[\w.]+\.)?([a-z]+(?:error|exception))\s*:/gim)];
+  const exception = exceptions.at(-1)?.[1];
+  if (exception) return exception.toLowerCase();
+  return terms(tail).filter((t) => t.length < 36 && !boilerplate.has(t)).join(' ');
+}
+
 function index(entries: Entry[]) {
   return entries.map((entry) => ({
     entry,
@@ -165,7 +178,7 @@ function index(entries: Entry[]) {
   }));
 }
 const indexes = new WeakMap<Entry[], ReturnType<typeof index>>();
-export function rank(entries: Entry[], query: string) {
+export function rank(entries: Entry[], query: string, diagnostic = false) {
   const tokens = terms(query.slice(0, 2000));
   if (!tokens.length) return [];
   const docs = indexes.get(entries) ?? index(entries);
@@ -180,14 +193,14 @@ export function rank(entries: Entry[], query: string) {
     .map(({ entry, name, desc, body }) => {
       let score = 0,
         hits = 0,
-        strong = false;
+        strong = 0;
       for (const [i, t] of tokens.entries()) {
         const weight = name.has(t) ? 6 : desc.has(t) ? 3 : body.has(t) ? 1 : 0;
         if (weight) {
           hits++;
           score += weight * weights[i]!;
         }
-        if (weight > 1) strong = true;
+        if (weight > 1) strong++;
       }
       const exact =
         name.size > 0 && [...name].every((t) => tokens.includes(t)) && (name.size > 1 || tokens.length === 1);
@@ -197,7 +210,10 @@ export function rank(entries: Entry[], query: string) {
         score: score + (exact ? 30 : 0),
         confident:
           exact ||
-          (strong && hits >= Math.min(tokens.length, Math.max(2, Math.min(4, Math.ceil(tokens.length / 3))))),
+          (diagnostic
+            ? strong >= 2 || (strong === 1 && tokens.some(t =>
+                (name.has(t) || desc.has(t)) && /^(?:[a-z]+(?:error|exception)|ptxas|nvlink|nvrtc)$/.test(t)))
+            : strong > 0 && hits >= Math.min(tokens.length, Math.max(2, Math.min(4, Math.ceil(tokens.length / 3))))),
       };
     })
     .filter((x) => x.hits)

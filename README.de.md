@@ -183,7 +183,7 @@ Die Unterscheidung erfolgt über `data.source`:
 
 Echte Benutzernachrichten weisen `source.kind === "user"` auf.
 
-Neue Einträge zeigen nur eine kurze Erklärung. Die Wiederherstellungsdaten bleiben im Protokoll unter `source.puaRuntimeV2` und werden aus Modellnachrichten entfernt. Ältere Einträge mit `PUA_RUNTIME_V1` bleiben lesbar und können im Verlauf sichtbar sein.
+Neue Einträge zeigen nur eine kurze Erklärung. Die Wiederherstellungsdaten bleiben im Protokoll unter `data.puaRuntimeV3` und werden aus Modellnachrichten entfernt. Ältere Einträge mit `PUA_RUNTIME_V1` / `source.puaRuntimeV2` bleiben lesbar und können im Verlauf sichtbar sein.
 
 ## Deinstallation
 
