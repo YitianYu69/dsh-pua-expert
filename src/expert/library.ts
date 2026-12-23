@@ -156,7 +156,17 @@ export function terms(text: string) {
 const boilerplate = new Set(
   'stderr stdout traceback most recent call last stdin line module wc md open no such directory head path script python py bash sh returned process result message string text type'.split(' '),
 );
-export function diagnosticQuery(text: string) {
+export function diagnosticQuery(text: string, terminal = false) {
+  // A nonzero exit status alone says nothing about the topic of the failure.
+  // Keep stdout listings out of searches, even when a later command failed.
+  if (terminal) {
+    const lines = text.split(/\r?\n/);
+    const stderr = lines.lastIndexOf('[stderr]');
+    text = (stderr >= 0
+      ? lines.slice(stderr + 1)
+      : lines.filter(line => /\b(?:[\w.]*error|[\w.]*exception|fatal|failed|undefined reference|assertion failed|segmentation fault)\b/i.test(line))
+    ).join('\n');
+  }
   // Rejected hunks quote project content unrelated to the edit failure.
   if (/hunk at patch line|apply_patch verification failed|failed to find expected lines|invalid (?:patch )?context\s*\d*:/i.test(text)) return '';
   const tail = text.slice(-2000);

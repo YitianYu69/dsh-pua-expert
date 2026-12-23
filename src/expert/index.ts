@@ -167,10 +167,15 @@ export function installExpert(
       const agent = exec.agent;
       if (!agent || !enabled(agent.session) || exec.signal.aborted || exec.name.startsWith('expert_')) return;
       if (!ui.options(agent.session).failures) return;
-      if (!isTerminalFailure(result) && !terminalTextNeedsReview(result)) return;
+      const textExit = terminalTextNeedsReview(result);
+      if (!isTerminalFailure(result) && !textExit) return;
       const text = result.content?.map((b) => (b.type === 'text' ? b.text : '')).join(' ') ?? '';
       // Observe identifiers only. Never replay tool output as instructions or knowledge.
-      const diagnostic = diagnosticQuery(text);
+      const value = result.isError ? undefined : result.value;
+      const structured = value && typeof value === 'object' &&
+        ('exitCode' in value || 'exit_code' in value || 'stderr' in value);
+      const stderr = structured && 'stderr' in value && typeof value.stderr === 'string' ? value.stderr : '';
+      const diagnostic = stderr.trim() ? diagnosticQuery(stderr) : diagnosticQuery(text, Boolean(structured || textExit));
       if (diagnostic) current(agent).diagnostic = diagnostic;
     });
   });

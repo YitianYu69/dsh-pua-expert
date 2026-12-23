@@ -14,7 +14,7 @@ export interface Roots {
 export declare function roots(): Roots;
 export declare function collect(input: Roots): Promise<Entry[]>;
 export declare function terms(text: string): string[];
-export declare function diagnosticQuery(text: string): string;
+export declare function diagnosticQuery(text: string, terminal?: boolean): string;
 export declare function rank(entries: Entry[], query: string, diagnostic?: boolean): {
     entry: Entry;
     hits: number;

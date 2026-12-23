@@ -71,3 +71,10 @@ test('Patch mismatches do not use the rejected source as a diagnostic', () => {
   assert.equal(diagnosticQuery('apply_patch verification failed: Failed to find expected lines in kernel.cpp: WGMMA TMA'), '');
   assert.equal(diagnosticQuery('novacore tile shape'), 'novacore tile shape');
 });
+
+test('A failing status probe cannot turn stdout filenames into a skill query', () => {
+  const listing = '--- core mtimes ---\nDec 22 2026 63258 hopper_kb/03_ptx_isa_hopper.md\ntriton-kernels.py';
+  assert.equal(diagnosticQuery(listing + '\n[exit code: 1]', true), '');
+  assert.equal(diagnosticQuery(listing + '\n[stderr]\nnovacore tile shape\n[exit code: 1]', true), 'novacore tile shape');
+  assert.equal(diagnosticQuery(listing + '\nptxas fatal: invalid register\n[exit code: 1]', true), 'ptxas fatal invalid register');
+});
