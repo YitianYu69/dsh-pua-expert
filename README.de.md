@@ -25,6 +25,8 @@ Dieser Fork von [DSH PUA](https://github.com/MichengAI/dsh-pua) behält Rollen, 
 
 Beim Start einer Aufgabe und nach Werkzeugfehlern durchsucht Expert lokale SKILL.md-Dateien und die Dokumentation von Plugins. Standardmäßig kann Expert bis zu vier verschiedene Auszüge pro Runde ergänzen. Anfragen und Fehler liefern Suchbegriffe. Expert durchsucht weder das Web noch die Projektdateien.
 
+Der automatische Kontext wächst mit jedem Treffer um bis zu 8.192 Zeichen. Die Karte zeigt die verwendeten Zeichen dieser Runde. Unter „Erweitert“ lässt sich ein festes Gesamtlimit wählen. Der Host verwaltet das Kontextfenster des Modells.
+
 Der Agent sucht mit `expert_search` nach Stichwörtern, liest mit `expert_read` einen Treffer anhand seiner ID und meldet mit `expert_gap` Wissenslücken.
 
 Nach einer regulär abgeschlossenen Runde schlägt Expert bei Bedarf bis zu drei Themen für neue Skills vor. Es wird nichts automatisch installiert. Prüfe die Vorschläge vor der nächsten Runde.

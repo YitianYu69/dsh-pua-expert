@@ -6,7 +6,8 @@ export const optionsSchema = z
     failures: z.boolean(),
     card: z.boolean(),
     threshold: z.number().int().min(0).max(100),
-    budget: z.number().int().min(512).max(32000),
+    // Zero lets each selected excerpt grow independently. Positive values cap the whole turn.
+    budget: z.union([z.literal(0), z.number().int().min(512).max(32000)]),
     limit: z.number().int().min(1).max(16),
     refresh: z.number().int().min(1).max(600),
     excluded: z.array(z.string().min(1).max(300)).max(512),
@@ -19,7 +20,7 @@ export const defaults: Options = {
   failures: true,
   card: true,
   threshold: 0,
-  budget: 6000,
+  budget: 0,
   limit: 4,
   refresh: 15,
   excluded: [],

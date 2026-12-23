@@ -25,6 +25,8 @@ This fork of [DSH PUA](https://github.com/MichengAI/dsh-pua) keeps PUA’s perso
 
 Expert searches local SKILL.md files and plugin documentation when a task starts or a tool fails. By default it can add up to four different excerpts per turn. Prompts and diagnostics guide the search. Expert does not browse the web or index your project.
 
+Automatic context grows with each match by default, up to 8,192 characters per excerpt. The card counts characters used this turn. Choose a fixed total in Advanced if needed. The host manages the model’s context window.
+
 The agent can search with `expert_search`, read a result by ID with `expert_read` and flag incomplete coverage with `expert_gap`. Matching uses keywords, so a different phrase may help.
 
 At the end of a completed DSH turn, Expert suggests up to three skill topics if it detected gaps. It never installs them. Check the report before the next turn.

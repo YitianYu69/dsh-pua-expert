@@ -25,6 +25,8 @@ Esta versão do [DSH PUA](https://github.com/MichengAI/dsh-pua) mantém os perfi
 
 No início de uma tarefa ou após uma falha de ferramenta, o Expert consulta os arquivos SKILL.md locais e a documentação dos plugins. Por padrão, pode incluir até quatro trechos diferentes por turno. A solicitação e os erros orientam a busca. O Expert não pesquisa na web nem indexa o projeto.
 
+O contexto automático cresce a cada correspondência, até 8.192 caracteres por trecho. O cartão indica os caracteres usados no turno. Em Avançado, você pode definir um limite total. O sistema hospedeiro gerencia a janela de contexto do modelo.
+
 O agente usa `expert_search` para buscar por palavras-chave, `expert_read` para ler um resultado pelo ID e `expert_gap` para registrar lacunas.
 
 Se houver lacunas ao final de um turno concluído normalmente, o Expert sugere até três temas para novas habilidades. Nada é instalado automaticamente. Confira as sugestões antes do próximo turno.

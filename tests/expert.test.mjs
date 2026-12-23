@@ -65,3 +65,9 @@ head: manifest.md: No such file or directory
   assert.deepEqual(rank([unrelated, relevant], query, true).filter(x=>x.confident).map(x=>x.entry), [relevant]);
   assert.equal(rank([unrelated], diagnosticQuery('manifest.md: No such file or directory'), true).some(x=>x.confident), false);
 });
+
+test('Patch mismatches do not use the rejected source as a diagnostic', () => {
+  assert.equal(diagnosticQuery('cannot patch "notes.md": hunk at patch line 3 (oldLines) does not match — CuTe SM90 GMMA'), '');
+  assert.equal(diagnosticQuery('apply_patch verification failed: Failed to find expected lines in kernel.cpp: WGMMA TMA'), '');
+  assert.equal(diagnosticQuery('novacore tile shape'), 'novacore tile shape');
+});

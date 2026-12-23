@@ -170,7 +170,8 @@ export function installExpert(
       if (!isTerminalFailure(result) && !terminalTextNeedsReview(result)) return;
       const text = result.content?.map((b) => (b.type === 'text' ? b.text : '')).join(' ') ?? '';
       // Observe identifiers only. Never replay tool output as instructions or knowledge.
-      current(agent).diagnostic = diagnosticQuery(text);
+      const diagnostic = diagnosticQuery(text);
+      if (diagnostic) current(agent).diagnostic = diagnostic;
     });
   });
   ctx.on('agent/pre-step', async ({ agent }, next) => {
@@ -183,8 +184,11 @@ export function installExpert(
         .map((m) => {
           const text = m.content.map((b) => (b.type === 'text' ? b.text : '')).join(' ');
           if (m.source.kind === 'user') return text;
-          // A /pua task follows the command preamble and precedes optional evidence.
-          return isPluginSource(m.source, COMMAND_PLUGIN) ? (text.split('\n\n')[1] ?? '') : '';
+          // Only search the user's task. Command templates and evidence can
+          // otherwise match the plugin's own README on every Loop iteration.
+          if (!isPluginSource(m.source, COMMAND_PLUGIN)) return '';
+          const task = text.match(/(?:任务正文：\n\n|完整 PUA Loop 协议执行任务：|完整原版模式。\n|用户审查范围：|用户补充：)([\s\S]*?)(?:\n本轮上限：|\n\n|$)/);
+          return task?.[1] ?? '';
         })
         .join(' ')
         .trim()
@@ -213,13 +217,21 @@ export function installExpert(
       let selected: Entry | undefined;
       if (match && state.seen.size < opts.limit && !signal.aborted && enabled(agent.session)) {
         const e = match.entry;
-        const remaining = opts.budget - ui.live(agent.session).used;
+        // Auto mode grows per match without reserving space for unused skills.
+        const remaining = opts.budget === 0 ? 8192 : opts.budget - ui.live(agent.session).used;
         const prefix = 'Expert reference only. Read the full skill with expert_read before applying.\n';
         const format = (size: number) =>
           prefix + JSON.stringify({ ...summary(e), excerpt: e.body.slice(0, size) });
-        let size = 900;
-        while (size >= 50 && format(size).length > remaining) size = Math.floor(size * 0.75);
-        if (size >= 50) {
+        // Count the serialized envelope and escapes as well as the excerpt.
+        let size = 0;
+        let high = Math.min(e.body.length, remaining, opts.budget === 0 ? remaining : 900);
+        while (size < high) {
+          const mid = Math.ceil((size + high) / 2);
+          if (format(mid).length <= remaining) size = mid;
+          else high = mid - 1;
+        }
+        if (size && /[\uD800-\uDBFF]/.test(e.body[size - 1]!)) size--;
+        if (size > 0 && size >= Math.min(50, e.body.length)) {
           const text = format(size);
           selected = e;
           ui.consume(agent.session, text.length);

@@ -37,6 +37,10 @@ Open **Plugins → DSH PUA → Expert** to save profile defaults with the host s
 | Active skills | See up to 32 documents loaded by automatic injection or explicit reads in the current or most recent turn. The meter tracks automatic message characters. The expandable dock card appears during a running task once a document loads. |
 | History | Inspect up to 60 recent lookups including normalized query terms, activation reason, ranked matches, scores and selections. Scores are lexical weights, not probabilities. An explicit read without a prior search has no score. |
 | Missing skills | Review up to 60 distinct suggestions across completed turns with frequency and last occurrence. Clear removes both lists from panel memory. Previously delivered chat content stays in the host log. |
-| Advanced | Minimum score 0–100 (default 0, in addition to the confidence check), automatic context 512–32,000 characters (6,000), automatic excerpts 1–16 per turn (4), shared catalog refresh 1–600 seconds (15). Explicit reads have a separate page limit. |
+| Advanced | Minimum score 0–100 (default 0, in addition to the confidence check), automatic expansion by default or a fixed total of 512–32,000 characters per turn, automatic excerpts 1–16 per turn (4), shared catalog refresh 1–600 seconds (15). Explicit reads have a separate page limit. |
+
+Automatic expansion adds only the serialized text needed for each new match, up to 8,192 characters per excerpt including source information. Four matches can therefore use up to 32,768 characters by default. Usage resets at turn start. The count measures JavaScript string length in UTF-16 code units. The host controls the model context window. Explicit reads remain paginated and outside this count.
+
+In Advanced, turn off **Auto-expand excerpts** to set a fixed total. Fixed mode keeps the shorter previews of up to 900 body characters. Saved positive budgets remain fixed until you enable expansion. Turn on expansion to remove the fixed total. Patch context mismatches do not trigger retrieval from quoted source lines.
 
 The three activity views are session-only. The client follows the host locale. Search terms and suggestions can include words from the task, so avoid sensitive input. Excluding a source prevents future retrieval from it. It does not remove earlier excerpts.

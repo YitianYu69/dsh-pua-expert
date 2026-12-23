@@ -5,7 +5,7 @@ export declare const optionsSchema: z.ZodObject<{
     failures: z.ZodBoolean;
     card: z.ZodBoolean;
     threshold: z.ZodNumber;
-    budget: z.ZodNumber;
+    budget: z.ZodUnion<readonly [z.ZodLiteral<0>, z.ZodNumber]>;
     limit: z.ZodNumber;
     refresh: z.ZodNumber;
     excluded: z.ZodArray<z.ZodString>;
@@ -77,7 +77,7 @@ export declare const expertSchema: z.ZodObject<{
         failures: z.ZodBoolean;
         card: z.ZodBoolean;
         threshold: z.ZodNumber;
-        budget: z.ZodNumber;
+        budget: z.ZodUnion<readonly [z.ZodLiteral<0>, z.ZodNumber]>;
         limit: z.ZodNumber;
         refresh: z.ZodNumber;
         excluded: z.ZodArray<z.ZodString>;

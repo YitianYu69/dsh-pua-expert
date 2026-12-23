@@ -25,6 +25,8 @@ Cette variante de [DSH PUA](https://github.com/MichengAI/dsh-pua) conserve les p
 
 Au début d’une tâche ou après l’échec d’un outil, Expert consulte les fichiers SKILL.md locaux et la documentation des extensions. Par défaut, il peut ajouter jusqu’à quatre extraits distincts par tour. Les demandes et les erreurs orientent la recherche. Expert ne consulte pas le Web et n’indexe pas le projet.
 
+Le contexte automatique augmente à chaque correspondance, avec un maximum de 8 192 caractères par extrait. La carte affiche les caractères utilisés pendant ce tour. Les réglages avancés permettent de fixer un plafond total. L’hôte gère la fenêtre de contexte du modèle.
+
 L’agent utilise `expert_search` pour chercher par mots-clés, `expert_read` pour lire un résultat par identifiant et `expert_gap` pour signaler une lacune.
 
 À la fin d’un tour terminé normalement, Expert propose jusqu’à trois sujets de compétences si des lacunes ont été détectées. Il n’installe rien. Consultez les suggestions avant le tour suivant.
